@@ -73,7 +73,7 @@
     "istanbul-lib-coverage": "^3.2.2",
     "jsdom": "^31.0.1",
     "nyc": "^18.0.0",
-    "postcss": "^8.5.33",
+    "postcss": "^8.5.34",
     "prettier": "^3.10.1",
     "sass": "^1.108.2",
     "start-server-and-test": "^3.0.13",
