@@ -10,6 +10,7 @@ import { computed, onMounted, ref } from 'vue'
 import FeedbackForm from '@/components/FeedbackForm.vue'
 import { itemTypeClass } from '@/utils/itemTypeClass'
 import { thumbnailPath } from '@/utils/itemImage'
+import { ORDER_VOUCHER_PDF } from '@/api/endpoints'
 
 const DONATION_ITEM_ID = 2
 
@@ -124,10 +125,12 @@ const isAbonementItem = (id: number) => {
   return item?.Type === 'abonement'
 }
 
-// A voucher is delivered as a PDF by mail, there is nothing to open here
+// A voucher is delivered as a PDF by mail and can be downloaded here
 const hasVoucherPurchase = computed(() =>
   purchasedItems.value.some((item) => itemDetails(item.Item)?.Type === 'abonement_voucher')
 )
+
+const voucherPDFUrl = computed(() => `${ORDER_VOUCHER_PDF}?${paymentStore.transactionID}`)
 
 const hasAbonementPurchase = computed(() =>
   purchasedItems.value.some((item) => isAbonementItem(item.Item))
@@ -265,6 +268,24 @@ const email = localStorage.getItem('email') || ''
           >
             {{ $t('voucherSentByMail', { email }) }}
           </p>
+          <div
+            v-if="hasVoucherPurchase && paymentStore.transactionID"
+            class="voucher-download mt-3"
+          >
+            <a :href="voucherPDFUrl" download>
+              <button
+                class="voucher-download-button rounded-full text-center p-5 customfont text-sm font-semibold w-full cursor-pointer"
+                :style="
+                  'background-color:' +
+                  settStore.settings.Color +
+                  '; color: ' +
+                  settStore.settings.FontColor
+                "
+              >
+                {{ $t('downloadVoucher') }}
+              </button>
+            </a>
+          </div>
           <div v-if="hasDigitalItemWithoutPDF" class="digitial-item-link mt-3">
             <!-- The WordPress one-time login link logs the customer in directly; without it
                  they land on the online paper with their email filled in -->
@@ -316,7 +337,11 @@ const email = localStorage.getItem('email') || ''
             </a>
           </div>
           <div
-            v-if="paymentStore.verification?.InviteURL && !hasDigitalItemWithoutPDF"
+            v-if="
+              paymentStore.verification?.InviteURL &&
+              !hasDigitalItemWithoutPDF &&
+              (!hasVoucherPurchase || hasAbonementPurchase)
+            "
             class="wp-invite-link mt-3"
           >
             <a

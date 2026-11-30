@@ -680,6 +680,7 @@
   "voucherRecipientName": "Per (nome)",
   "voucherMessage": "Messaggio",
   "voucherSentByMail": "Il buono è stato inviato come PDF a {email}.",
+  "downloadVoucher": "Scarica il buono",
   "voucherRedeemTitle": "Riscatta buono",
   "voucherRedeemIntro": "Inserisci il codice del tuo buono.",
   "voucherCode": "Codice buono",
