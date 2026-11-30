@@ -178,6 +178,7 @@ describe('initSentry', () => {
     initSentry({} as never, {} as never)
 
     const options = sentry.init.mock.calls[0][0]
+    expect(options.release).toBe(`augustin-frontend@${__APP_VERSION__}`)
 
     const router = createRouter({
       history: createMemoryHistory(),

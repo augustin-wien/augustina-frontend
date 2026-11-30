@@ -22,6 +22,7 @@ export function initSentry(app: App, router: Router) {
     Sentry.init({
       app,
       dsn: sentryDsn,
+      release: `augustin-frontend@${__APP_VERSION__}`,
       integrations: [Sentry.browserTracingIntegration({ router }), Sentry.replayIntegration()],
 
       // Set tracesSampleRate to 1.0 to capture 100%
