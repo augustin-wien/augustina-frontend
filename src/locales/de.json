@@ -731,6 +731,7 @@
   "voucherRecipientName": "Für (Name)",
   "voucherMessage": "Grußbotschaft",
   "voucherSentByMail": "Der Gutschein wurde als PDF an {email} geschickt.",
+  "downloadVoucher": "Gutschein herunterladen",
   "voucherRedeemTitle": "Gutschein einlösen",
   "voucherRedeemIntro": "Gib den Code von deinem Gutschein ein.",
   "voucherCode": "Gutscheincode",

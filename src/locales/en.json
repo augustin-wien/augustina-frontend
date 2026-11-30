@@ -731,6 +731,7 @@
   "voucherRecipientName": "For (name)",
   "voucherMessage": "Message",
   "voucherSentByMail": "The voucher has been sent as a PDF to {email}.",
+  "downloadVoucher": "Download voucher",
   "voucherRedeemTitle": "Redeem voucher",
   "voucherRedeemIntro": "Enter the code from your voucher.",
   "voucherCode": "Voucher code",

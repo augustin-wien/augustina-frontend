@@ -22,12 +22,13 @@ const Layout = defineComponent({
       h('div', slots.main?.())
 })
 
-const mountPage = (purchased: number[]) => {
+const mountPage = (purchased: number[], inviteURL = '') => {
   const pinia = createPinia()
   setActivePinia(pinia)
   useItemsStore().items = [item(5, 'online_issue', 6), item(7, 'abonement_voucher', 8)]
   const payment = usePaymentStore()
   payment.timeStamp = '2026-11-17T08:00:00Z'
+  payment.transactionID = 's=1234567890123456&t=tx-1'
 
   payment.verification = {
     FirstName: 'Vendor',
@@ -35,7 +36,7 @@ const mountPage = (purchased: number[]) => {
     TotalSum: 3000,
     PurchasedItems: purchased.map((id) => ({ Item: id, Quantity: 1 })),
     PDFDownloadLinks: [],
-    InviteURL: ''
+    InviteURL: inviteURL
   } as never
 
   return mount(PaymentConfirmation, {
@@ -70,5 +71,13 @@ describe('PaymentConfirmation with a voucher', () => {
     const wrapper = mountPage([5])
 
     expect(wrapper.find('.voucher-sent-hint').exists()).toBe(false)
+  })
+
+  it('offers the voucher PDF for download instead of a login link', () => {
+    const wrapper = mountPage([7], 'https://example.com/invite')
+
+    const link = wrapper.find('.voucher-download a')
+    expect(link.attributes('href')).toContain('api/orders/voucher-pdf/?s=1234567890123456&t=tx-1')
+    expect(wrapper.find('.wp-invite-link').exists()).toBe(false)
   })
 })
