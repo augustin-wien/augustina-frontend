@@ -2,17 +2,18 @@
 import { usePaymentStore } from '@/stores/payment'
 import { useSettingsStore } from '@/stores/settings'
 import { useRoute } from 'vue-router'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import Toast from '@/components/ToastMessage.vue'
 import FeedbackForm from '@/components/FeedbackForm.vue'
 import { useI18n } from 'vue-i18n'
 import { reportVivaFailure, vivaFailureReason } from '@/utils/vivaFailure'
+import { vivaEventText } from '@/utils/vivaEventTexts'
 import agent from '@/api/agent'
 
 const paymentStore = usePaymentStore()
 const settStore = useSettingsStore()
 const route = useRoute()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const queryValue = (key: string) => {
   const value = route.query[key]
@@ -26,6 +27,7 @@ const eventId = queryValue('eventId') || queryValue('EventId')
 const eci = queryValue('eci') || queryValue('ECI')
 const declinedAtViva = vivaOrderCode !== '' || eventId !== ''
 const reason = vivaFailureReason(eventId)
+const eventText = computed(() => vivaEventText(eventId, locale.value))
 
 const orderCodeFromVerification = () => {
   const raw = paymentStore.transactionID || queryValue('orderCode')
@@ -96,6 +98,9 @@ const currentTime = new Date().toLocaleString()
         <div class="text-center text-lg">
           <p v-if="declinedAtViva" id="failure-reason" class="mb-3 font-normal">
             {{ $t(`paymentFailure_${reason}`) }}
+          </p>
+          <p v-if="declinedAtViva && eventText" id="failure-event" class="mb-3 text-base">
+            {{ eventText }}
           </p>
           <template v-if="orderCode">{{ $t('Order Code') }}: {{ orderCode }}</template>
           <div class="text-sm mt-2">

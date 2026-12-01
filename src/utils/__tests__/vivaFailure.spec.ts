@@ -20,6 +20,8 @@ describe('vivaFailureReason', () => {
     ['2061', 'cancelled'],
     ['2062', 'authentication'],
     ['10301', 'authentication'],
+    ['12005', 'authentication'],
+    ['2102', 'declined'],
     ['10054', 'cardDetails'],
     ['10210', 'cardDetails'],
     ['10051', 'insufficientFunds'],
@@ -27,12 +29,25 @@ describe('vivaFailureReason', () => {
     ['10062', 'declined'],
     ['304', 'declined'],
     ['7001', 'technical'],
-    ['10096', 'technical']
+    ['10096', 'technical'],
+    ['6311', 'technical'],
+    ['100918', 'cancelled'],
+    ['100919', 'cancelled'],
+    ['2106', 'declined'],
+    ['2108', 'declined'],
+    ['10211', 'cardDetails'],
+    ['307', 'technical'],
+    ['10013', 'technical'],
+    ['10030', 'technical'],
+    ['10090', 'technical'],
+    ['18202', 'technical'],
+    ['101004', 'technical'],
+    ['116500', 'technical']
   ])('maps EventId %s to %s', (eventId, reason) => {
     expect(vivaFailureReason(eventId)).toBe(reason)
   })
 
-  it.each([undefined, null, '', '0', '12005', 'abc', '10005x'])(
+  it.each([undefined, null, '', '0', '12006', 'abc', '10005x'])(
     'returns unknown for %s',
     (eventId) => {
       expect(vivaFailureReason(eventId)).toBe('unknown')
