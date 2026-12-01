@@ -21,7 +21,6 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import QrCodeGenerator from '@/components/QrCodeGenerator.vue'
-import VendorInfo from '@/components/VendorInfo.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import Button from '@/components/ui/Button.vue'
 import Card from '@/components/ui/Card.vue'
@@ -137,7 +136,6 @@ const downloadQrCodes = async () => {
 }
 
 const showQRCode = ref(false)
-const showVendorInfo = ref(false)
 const selectedVendor = ref<Vendor | null>(null)
 </script>
 
@@ -220,19 +218,11 @@ const selectedVendor = ref<Vendor | null>(null)
               <td>{{ formatCredit(vendor.Balance) }}€</td>
               <td>{{ formatOnlineSale(vendor.LastOnlineSale) }}</td>
               <td class="entry-actions">
-                <button
-                  type="button"
-                  class="aug-icon-btn"
-                  aria-label="Profil ansehen"
-                  @click="
-                    async () => {
-                      await store.getVendor(vendor.ID)
-                      showVendorInfo = true
-                    }
-                  "
-                >
-                  <font-awesome-icon :icon="faArrowAltCircleRight" />
-                </button>
+                <router-link :to="`/backoffice/userprofile/${vendor.ID}`">
+                  <button type="button" class="aug-icon-btn" aria-label="Profil ansehen">
+                    <font-awesome-icon :icon="faArrowAltCircleRight" />
+                  </button>
+                </router-link>
                 <router-link
                   v-if="vendor.Balance !== 0"
                   :to="`/backoffice/credits/payout/${vendor.ID}`"
@@ -300,12 +290,6 @@ const selectedVendor = ref<Vendor | null>(null)
         v-if="showQRCode && selectedVendor"
         :vendor="selectedVendor"
         @close="showQRCode = false"
-      />
-      <VendorInfo
-        v-if="showVendorInfo"
-        :show-vendorinfo="showVendorInfo"
-        :vendor="selectedVendor"
-        @close="showVendorInfo = false"
       />
       <footer>
         <router-link to="/backoffice/newvendor">
