@@ -26,6 +26,8 @@
   "paymentFailure_technical": "Si è verificato un errore tecnico durante il pagamento. Riprova più tardi.",
   "paymentFailure_unknown": "Non è stato possibile completare il pagamento. Non è stato addebitato nulla.",
   "paymentFailure_code": "Codice errore",
+  "paymentFailure_retry": "Paga di nuovo",
+  "paymentFailure_retryFailed": "Non è stato possibile avviare il nuovo pagamento. Riprova.",
   "tryagain": "Riprova",
   "return": "Inizio",
   "Order Code": "Numero d'ordine",
