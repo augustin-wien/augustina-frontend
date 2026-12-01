@@ -246,6 +246,7 @@
 
   "isLicenseItem": "Is digital license item",
   "licenseItem": "License item",
+  "licenseItemOnlyDigital": "Only digital items (online issue, abonement, abonement voucher) can have a license item. Please remove it.",
   "licenseGroup": "License group",
   "donation_only": "Donation only is not allowed",
   "isPDFLicenseItem": "Is PDF license item",

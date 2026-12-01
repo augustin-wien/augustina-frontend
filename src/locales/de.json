@@ -259,6 +259,7 @@
 
   "isLicenseItem": "Ist das Produkt ein digitaler Lizenzartikel?",
   "licenseItem": "Lizenzartikel",
+  "licenseItemOnlyDigital": "Nur digitale Produkte (Onlineausgabe, Abo, Abo-Gutschein) können einen Lizenzartikel haben. Bitte entfernen.",
   "Item background color": "Artikel Hintergrundfarbe",
   "Item text color": "Artikel Schriftfarbe",
   "licenseGroup": "Lizenzgruppe",

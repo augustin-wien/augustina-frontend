@@ -99,6 +99,16 @@ const licenseGroupRequired = computed(
 
 const isVoucher = computed(() => updatedItem.value?.Type === 'abonement_voucher')
 
+const isDigitalItem = computed(
+  () =>
+    !!updatedItem.value &&
+    ['online_issue', 'abonement', 'abonement_voucher'].includes(updatedItem.value.Type)
+)
+
+watch(isDigitalItem, (digital) => {
+  if (!digital && updatedItem.value) updatedItem.value.LicenseItem = null
+})
+
 const updateItem = async () => {
   if (licenseGroupRequired.value && !updatedItem.value?.LicenseGroup?.trim()) {
     showToast('error', t('licenseGroupRequired'))
@@ -534,11 +544,21 @@ const previewImage = (image: string | Blob | MediaSource) => {
                 </label>
 
                 <template v-if="!updatedItem.IsLicenseItem">
-                  <FormField :label="$t('licenseItem')" for="licenseItem">
+                  <FormField
+                    v-if="isDigitalItem || updatedItem.LicenseItem"
+                    :label="$t('licenseItem')"
+                    for="licenseItem"
+                    :error="!isDigitalItem ? $t('licenseItemOnlyDigital') : undefined"
+                  >
                     <div class="license-item-row">
                       <select id="licenseItem" v-model="updatedItem.LicenseItem" class="aug-input">
                         <option :value="undefined">-- {{ $t('none') }} --</option>
-                        <option v-for="elItem in licenseItems" :key="elItem.ID" :value="elItem.ID">
+                        <option
+                          v-for="elItem in licenseItems"
+                          :key="elItem.ID"
+                          :value="elItem.ID"
+                          :disabled="!isDigitalItem"
+                        >
                           {{ elItem.Name }}
                         </option>
                       </select>

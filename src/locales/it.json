@@ -229,6 +229,7 @@
   "Back": "Indietro",
   "isLicenseItem": "Il prodotto è un articolo di licenza digitale?",
   "licenseItem": "Articolo di licenza",
+  "licenseItemOnlyDigital": "Solo i prodotti digitali (edizione online, abbonamento, buono abbonamento) possono avere un articolo di licenza. Rimuovilo.",
   "Item background color": "Colore di sfondo dell'articolo",
   "Item text color": "Colore del testo dell'articolo",
   "licenseGroup": "Gruppo di licenze",
