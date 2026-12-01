@@ -48,6 +48,26 @@ describe('BackofficeProductUpdate', () => {
     expect(wrapper.text()).toContain('Name fehlt')
   })
 
+  it('offers no license item for items that are not digital', async () => {
+    const wrapper = await open(1)
+
+    expect(wrapper.find('#licenseItem').exists()).toBe(false)
+  })
+
+  it('drops the license item when a digital item becomes a physical one', async () => {
+    const wrapper = await open(4)
+    expect(wrapper.find('#licenseItem').exists()).toBe(true)
+
+    await wrapper.get('#itemType').setValue('issue')
+    await settle()
+    expect(wrapper.find('#licenseItem').exists()).toBe(false)
+
+    await saveButton(wrapper).trigger('click')
+    await settle()
+
+    expect(savedItem().LicenseItem).toBeNull()
+  })
+
   it('requires a license group for an online issue', async () => {
     const wrapper = await open(4)
 
