@@ -275,6 +275,7 @@ export const campaign = (overrides: Partial<Campaign> = {}): Campaign => ({
   item_id: 6,
   title: 'Der Kalender ist da',
   text: 'Jetzt kaufen',
+  image: '',
   starts_at: '2026-01-01T00:00:00Z',
   ends_at: '2099-01-01T00:00:00Z',
   enabled: true,

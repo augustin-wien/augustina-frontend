@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { faPen, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
@@ -107,14 +107,69 @@ const editedId = ref<number | null>(null)
 const form = ref<CampaignInput | null>(null)
 const saving = ref(false)
 
+// The image is uploaded separately once the campaign is saved
+const apiUrl = import.meta.env.VITE_API_URL
+const savedImage = ref('')
+const imageFile = ref<File | null>(null)
+const imageRemoved = ref(false)
+const imageInput = ref<HTMLInputElement | null>(null)
+const filePreview = ref('')
+
+watch(imageFile, (file) => {
+  if (filePreview.value) URL.revokeObjectURL(filePreview.value)
+  filePreview.value = file ? URL.createObjectURL(file) : ''
+})
+
+onBeforeUnmount(() => {
+  if (filePreview.value) URL.revokeObjectURL(filePreview.value)
+})
+
+const imagePreview = computed(() => {
+  if (filePreview.value) return filePreview.value
+
+  if (savedImage.value && !imageRemoved.value) return `${apiUrl}${savedImage.value}`
+
+  return ''
+})
+
+const productImage = computed(() => {
+  const image = itemsStore.itemsWithArchived.find((i) => i.ID === form.value?.item_id)?.Image
+
+  return image ? `${apiUrl}${image}` : ''
+})
+
+const pickImage = (event: Event) => {
+  const file = (event.target as HTMLInputElement).files?.[0]
+
+  if (file) {
+    imageFile.value = file
+    imageRemoved.value = false
+  }
+}
+
+const removeImage = () => {
+  imageFile.value = null
+  imageRemoved.value = true
+
+  if (imageInput.value) imageInput.value.value = ''
+}
+
+const resetImage = (image = '') => {
+  savedImage.value = image
+  imageFile.value = null
+  imageRemoved.value = false
+}
+
 const openNew = () => {
   editedId.value = null
   form.value = emptyCampaign()
+  resetImage()
 }
 
 const openEdit = (c: Campaign) => {
   editedId.value = c.id
   form.value = toCampaignInput(c)
+  resetImage(c.image)
 }
 
 const closeForm = () => {
@@ -166,8 +221,18 @@ const save = async () => {
   saving.value = true
 
   try {
-    if (editedId.value === null) await store.createCampaign(form.value)
-    else await store.updateCampaign(editedId.value, form.value)
+    let id = editedId.value
+
+    if (id === null) {
+      id = (await store.createCampaign(form.value)).id
+      // A failed image upload must not create the campaign a second time on retry
+      editedId.value = id
+    } else {
+      await store.updateCampaign(id, form.value)
+    }
+
+    if (imageFile.value) await store.setImage(id, imageFile.value)
+    else if (imageRemoved.value && savedImage.value) await store.setImage(id, null)
 
     closeForm()
   } catch (error) {
@@ -313,6 +378,32 @@ const remove = async (c: Campaign) => {
           <FormField :label="$t('campaignText')" class="span-2">
             <textarea v-model="form.text" rows="4" class="aug-input"></textarea>
           </FormField>
+          <FormField :label="$t('campaignImage')" :hint="$t('campaignImageHint')" class="span-2">
+            <div class="campaign-image-field">
+              <img
+                v-if="imagePreview || productImage"
+                :src="imagePreview || productImage"
+                alt=""
+                class="campaign-image-preview"
+                :class="{ 'is-fallback': !imagePreview }"
+              />
+              <div class="campaign-image-actions">
+                <span v-if="!imagePreview" class="campaign-image-note">
+                  {{ $t('campaignImageProductFallback') }}
+                </span>
+                <input
+                  ref="imageInput"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="aug-input"
+                  @change="pickImage"
+                />
+                <Button v-if="imagePreview" variant="ghost" type="button" @click="removeImage">
+                  {{ $t('campaignImageRemove') }}
+                </Button>
+              </div>
+            </div>
+          </FormField>
           <label class="aug-toggle span-2">
             <input v-model="form.enabled" type="checkbox" />
             <span class="aug-toggle-track"></span>
@@ -373,6 +464,33 @@ const remove = async (c: Campaign) => {
 }
 .span-2 {
   grid-column: span 2;
+}
+.campaign-image-field {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.campaign-image-preview {
+  width: 120px;
+  max-height: 120px;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+}
+.campaign-image-preview.is-fallback {
+  opacity: 0.5;
+}
+.campaign-image-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.campaign-image-note {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
 }
 @media (max-width: 640px) {
   .campaign-form {

@@ -1,11 +1,14 @@
 import { defineStore } from 'pinia'
+import { isAxiosError } from 'axios'
 import {
   deleteCampaign,
+  deleteCampaignImage,
   fetchActiveCampaigns,
   fetchCampaigns,
   postCampaign,
   putCampaign,
-  trackCampaign
+  trackCampaign,
+  uploadCampaignImage
 } from '@/api/api'
 
 export interface CampaignInput {
@@ -21,6 +24,8 @@ export interface CampaignInput {
 
 export interface Campaign extends CampaignInput {
   id: number
+  // Own popup image (path below the API URL), "" when the popup shows the product image
+  image: string
   views: number
   clicks: number
   created_at: string
@@ -32,8 +37,24 @@ export interface ActiveCampaign {
   item_id: number
   title: string
   text: string
+  image: string
   starts_at: string | null
   ends_at: string | null
+}
+
+// A campaign named in a 409 response when an advertised product is disabled or deleted
+export interface CampaignRef {
+  id: number
+  name: string
+}
+
+// The campaigns that block disabling or deleting a product, or null for any other error
+export const blockingCampaigns = (error: unknown): CampaignRef[] | null => {
+  if (!isAxiosError(error) || error.response?.status !== 409) return null
+
+  const campaigns = error.response.data?.error?.campaigns
+
+  return Array.isArray(campaigns) && campaigns.length ? campaigns : null
 }
 
 export type CampaignStatus = 'off' | 'scheduled' | 'running' | 'ended'
@@ -74,9 +95,11 @@ export const useCampaignsStore = defineStore('campaigns', {
       this.campaigns = res.data ?? []
     },
 
-    async createCampaign(campaign: CampaignInput) {
-      await postCampaign(campaign)
+    async createCampaign(campaign: CampaignInput): Promise<Campaign> {
+      const res = await postCampaign(campaign)
       await this.getCampaigns()
+
+      return res.data
     },
 
     async updateCampaign(id: number, campaign: CampaignInput) {
@@ -84,6 +107,22 @@ export const useCampaignsStore = defineStore('campaigns', {
       const index = this.campaigns.findIndex((c) => c.id === id)
 
       if (index >= 0) this.campaigns[index] = res.data
+    },
+
+    async setImage(id: number, file: File | null) {
+      const res = file ? await uploadCampaignImage(id, file) : await deleteCampaignImage(id)
+      const index = this.campaigns.findIndex((c) => c.id === id)
+
+      if (index >= 0) this.campaigns[index] = res.data
+    },
+
+    // Switches off the given campaigns, e.g. so their product can be disabled
+    async disableCampaigns(ids: number[]) {
+      await this.getCampaigns()
+
+      for (const c of this.campaigns.filter((c) => ids.includes(c.id) && c.enabled)) {
+        await this.updateCampaign(c.id, { ...toCampaignInput(c), enabled: false })
+      }
     },
 
     async removeCampaign(id: number) {

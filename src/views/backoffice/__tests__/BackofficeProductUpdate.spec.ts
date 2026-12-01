@@ -195,6 +195,61 @@ describe('BackofficeProductUpdate', () => {
     expect(wrapper.find('dialog[open] button[disabled]').exists()).toBe(true)
   })
 
+  it('offers to switch off the campaigns that advertise the item before deleting it', async () => {
+    const wrapper = await open(1)
+
+    fail('delete', /api\/items\/1\/$/, 409, {
+      error: {
+        message: 'item is advertised by a campaign',
+        campaigns: [{ id: 1, name: 'Weihnachten' }]
+      }
+    })
+
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    await wrapper
+      .findAll('button')
+      .filter((b) => b.text() === 'Delete')[0]
+      .trigger('click')
+
+    await settle()
+    await wrapper.findAll('dialog[open] button').slice(-1)[0]!.trigger('click')
+    await settle()
+
+    expect(wrapper.get('dialog[open]').text()).toContain('Weihnachten')
+
+    on('delete', /api\/items\/1\/$/, {}, 204)
+    await wrapper.findAll('dialog[open] button').slice(-1)[0]!.trigger('click')
+    await settle()
+
+    expect(requested('put', /api\/campaigns\/1\/$/)[0].data).toMatchObject({ enabled: false })
+    expect(requested('put', /api\/campaigns\/2\/$/)).toHaveLength(0)
+    expect(requested('delete', /api\/items\/1\/$/)).toHaveLength(2)
+  })
+
+  it('offers to switch off the campaigns that advertise the item before disabling it', async () => {
+    const wrapper = await open(1)
+
+    fail('put', /api\/items\/1\/$/, 409, {
+      error: {
+        message: 'item is advertised by a campaign',
+        campaigns: [{ id: 1, name: 'Weihnachten' }]
+      }
+    })
+
+    await wrapper.get('#isDisabled').setValue(true)
+    await saveButton(wrapper).trigger('click')
+    await settle()
+
+    expect(wrapper.get('dialog[open]').text()).toContain('Weihnachten')
+
+    // Cancelling keeps the campaign running
+    await wrapper.findAll('dialog[open] button').slice(-2)[0]!.trigger('click')
+    await settle()
+    expect(requested('put', /api\/campaigns\//)).toHaveLength(0)
+    expect(wrapper.find('dialog[open]').exists()).toBe(false)
+  })
+
   it('shows an error when deleting fails', async () => {
     const wrapper = await open(1)
     fail('delete', /api\/items\/1\/$/)

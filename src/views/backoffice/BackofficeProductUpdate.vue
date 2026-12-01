@@ -11,6 +11,7 @@ import type { ItemUpload } from '@/stores/items'
 import { useItemsStore, ITEM_TYPES } from '@/stores/items'
 import { useKeycloakStore } from '@/stores/keycloak'
 import { useSettingsStore, vouchersEnabled } from '@/stores/settings'
+import { blockingCampaigns, useCampaignsStore, type CampaignRef } from '@/stores/campaigns'
 import { faEnvelope, faPen } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import Card from '@/components/ui/Card.vue'
@@ -23,12 +24,13 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { isAxiosError } from 'axios'
-import { apiErrorMessage } from '@/utils/apiError'
+import { apiErrorMessage, errorMessage } from '@/utils/apiError'
 
 const { t } = useI18n()
 const itemsStore = useItemsStore()
 const keycloakStore = useKeycloakStore()
 const settingsStore = useSettingsStore()
+const campaignsStore = useCampaignsStore()
 
 const availableItemTypes = computed(() =>
   ITEM_TYPES.filter((type) => {
@@ -123,27 +125,51 @@ const updateItem = async () => {
   }
 
   try {
-    itemsStore
-      .updateItem(updatedItem.value as ItemUpload)
-      .then(() => {
-        showToast('success', 'Produkt erfolgreich aktualisiert')
+    await itemsStore.updateItem(updatedItem.value as ItemUpload)
+    showToast('success', 'Produkt erfolgreich aktualisiert')
+    await itemsStore.getItems()
+    router.push({ name: 'Backoffice Product Settings' })
+  } catch (err) {
+    const campaigns = blockingCampaigns(err)
 
-        itemsStore.getItems().then(() => {
-          router.push({ name: 'Backoffice Product Settings' })
-        })
-      })
-      .catch((err) => {
-        showToast(
-          'error',
-          'Produkt konnte nicht aktualisiert werden. ' +
-            (err?.response?.data?.error?.message ?? err)
-        )
-      })
+    if (campaigns) {
+      askToDisableCampaigns(campaigns, updateItem)
+      return
+    }
+
+    showToast('error', `Produkt konnte nicht aktualisiert werden. ${errorMessage(err)}`)
+  }
+}
+
+// A product that a campaign still advertises can be neither disabled nor deleted --------------
+
+const campaignConflict = ref<{ campaigns: CampaignRef[]; retry: () => Promise<void> } | null>(null)
+const disablingCampaigns = ref(false)
+
+const askToDisableCampaigns = (campaigns: CampaignRef[], retry: () => Promise<void>) => {
+  campaignConflict.value = { campaigns, retry }
+}
+
+const disableCampaignsAndRetry = async () => {
+  if (!campaignConflict.value) return
+
+  const { campaigns, retry } = campaignConflict.value
+
+  disablingCampaigns.value = true
+
+  try {
+    await campaignsStore.disableCampaigns(campaigns.map((c) => c.id))
   } catch (error) {
     // eslint-disable-next-line no-console
-    console.error('Error creating item:', error)
-    showToast('error', 'Produkt konnte nicht angelegt werden')
+    console.error('Disabling campaigns failed:', error)
+    showToast('error', t('campaignSaveFailed'))
+    return
+  } finally {
+    disablingCampaigns.value = false
+    campaignConflict.value = null
   }
+
+  await retry()
 }
 
 // Checking the license group in WordPress ---------------------------------------
@@ -303,6 +329,13 @@ const deleteItem = async () => {
     // eslint-disable-next-line no-console
     console.error('Error deleting item:', error)
     showDeleteModal.value = false
+
+    const campaigns = blockingCampaigns(error)
+
+    if (campaigns) {
+      askToDisableCampaigns(campaigns, deleteItem)
+      return
+    }
 
     showToast(
       'error',
@@ -692,6 +725,29 @@ const previewImage = (image: string | Blob | MediaSource) => {
       </Modal>
 
       <Modal
+        :open="!!campaignConflict"
+        size="sm"
+        :title="$t('itemInCampaignTitle')"
+        @close="campaignConflict = null"
+      >
+        <p>{{ $t('itemInCampaign') }}</p>
+        <ul class="campaign-conflict-list">
+          <li v-for="c in campaignConflict?.campaigns" :key="c.id">{{ c.name }}</li>
+        </ul>
+        <p>{{ $t('itemInCampaignQuestion') }}</p>
+        <template #footer>
+          <Button variant="ghost" @click="campaignConflict = null">{{ $t('cancel') }}</Button>
+          <Button
+            variant="primary"
+            :disabled="disablingCampaigns"
+            @click="disableCampaignsAndRetry"
+          >
+            {{ $t('itemInCampaignDisable') }}
+          </Button>
+        </template>
+      </Modal>
+
+      <Modal
         :open="showDeleteModal"
         size="sm"
         :title="`${updatedItem.Name} ${$t('delete')}`"
@@ -719,6 +775,11 @@ const previewImage = (image: string | Blob | MediaSource) => {
 </template>
 
 <style scoped>
+.campaign-conflict-list {
+  margin: 8px 0 12px 20px;
+  list-style: disc;
+  font-weight: 600;
+}
 .mail-status {
   display: flex;
   flex-direction: column;

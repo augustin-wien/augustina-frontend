@@ -61,6 +61,9 @@ watch(
 
 const item = computed(() => (campaign.value ? itemFor(campaign.value) : undefined))
 
+// The campaign's own image replaces the product image
+const image = computed(() => campaign.value?.image || item.value?.Image || '')
+
 const close = () => {
   campaign.value = null
 }
@@ -104,11 +107,11 @@ const choose = () => {
           {{ campaign.title }}
         </h2>
 
-        <!-- The product image takes the space the rest leaves and is never cropped. On a small
+        <!-- The image takes the space the rest leaves and is never cropped. On a small
              screen it shrinks down to a minimum height before the content starts to scroll. -->
         <img
-          v-if="item.Image"
-          :src="`${apiUrl}${item.Image}`"
+          v-if="image"
+          :src="`${apiUrl}${image}`"
           :alt="item.Name"
           fetchpriority="high"
           class="campaign-image mx-auto w-full rounded-2xl object-contain"
