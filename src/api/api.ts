@@ -923,6 +923,19 @@ export async function deleteCampaign(id: number) {
   return apiInstance.delete(`${CAMPAIGNS_API_URL}${id}/`)
 }
 
+export async function uploadCampaignImage(id: number, file: File) {
+  const formData = new FormData()
+  formData.append('Image', file)
+
+  return apiInstance.post(`${CAMPAIGNS_API_URL}${id}/image/`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  })
+}
+
+export async function deleteCampaignImage(id: number) {
+  return apiInstance.delete(`${CAMPAIGNS_API_URL}${id}/image/`)
+}
+
 export async function trackCampaign(id: number, counter: 'view' | 'click') {
   return apiInstance.post(`${CAMPAIGNS_API_URL}${id}/${counter}/`)
 }

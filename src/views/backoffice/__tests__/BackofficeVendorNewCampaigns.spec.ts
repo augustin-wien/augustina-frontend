@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import router from '@/router'
+import i18n from '@/locales/i18n'
 import { fail, on, requested } from '@/__tests__/support/backend'
 import * as f from '@/__tests__/support/fixtures'
 import { mountRoute, settle } from '@/__tests__/support/mount'
@@ -180,6 +181,41 @@ describe('BackofficeCampaigns', () => {
     await wrapper.findAll('.aug-table .aug-icon-btn-danger')[0].trigger('click')
     await settle()
     expect(requested('delete', /api\/campaigns\/1\/$/)).toHaveLength(1)
+  })
+
+  it('uploads an own image after saving and removes it again', async () => {
+    on('post', /api\/campaigns\/1\/image\/$/, f.campaign({ image: 'img/campaign_x_0.png' }))
+    on('get', /api\/campaigns\/$/, [f.campaign({ image: 'img/campaign_x_0.png' })])
+    on('put', /api\/campaigns\/1\/$/, f.campaign({ image: 'img/campaign_x_0.png' }))
+    globalThis.URL.createObjectURL ??= () => 'blob:preview'
+    globalThis.URL.revokeObjectURL ??= () => {}
+
+    const wrapper = await open()
+
+    await wrapper.findAll('.aug-table .aug-icon-btn')[0].trigger('click')
+    const form = wrapper.get('#campaign-form')
+    expect(form.get('img').attributes('src')).toContain('img/campaign_x_0.png')
+
+    const input = form.get('input[type="file"]')
+    Object.defineProperty(input.element, 'files', { value: [new File(['x'], 'a.png')] })
+    await input.trigger('change')
+    await form.trigger('submit')
+    await settle()
+
+    expect(requested('put', /api\/campaigns\/1\/$/)).toHaveLength(1)
+    expect(requested('post', /api\/campaigns\/1\/image\/$/)).toHaveLength(1)
+
+    await wrapper.findAll('.aug-table .aug-icon-btn')[0].trigger('click')
+
+    await wrapper
+      .findAll('#campaign-form button')
+      .find((b) => b.text() === i18n.global.t('campaignImageRemove'))!
+      .trigger('click')
+
+    await wrapper.get('#campaign-form').trigger('submit')
+    await settle()
+
+    expect(requested('delete', /api\/campaigns\/1\/image\/$/)).toHaveLength(1)
   })
 
   it('alerts when saving, toggling or deleting fails', async () => {
