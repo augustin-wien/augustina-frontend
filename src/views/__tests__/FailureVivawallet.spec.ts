@@ -15,7 +15,7 @@ vi.mock('vue-router', () => ({ useRoute: () => ({ query: query.value }) }))
 
 vi.mock('vue-i18n', async (importOriginal) => ({
   ...(await importOriginal<typeof import('vue-i18n')>()),
-  useI18n: () => ({ t: (key: string) => key })
+  useI18n: () => ({ t: (key: string) => key, locale: { value: 'de' } })
 }))
 
 vi.mock('@/router', () => ({ default: { push: vi.fn() } }))
@@ -56,8 +56,9 @@ describe('FailureVivawallet', () => {
     const wrapper = mountPage()
 
     expect(wrapper.text()).toContain('Order Code: 1234567890123456')
-    expect(wrapper.get('#failure-reason').text()).toBe('paymentFailure_unknown')
+    expect(wrapper.get('#failure-reason').text()).toBe('paymentFailure_authentication')
     expect(wrapper.text()).toContain('paymentFailure_code 12005')
+    expect(wrapper.get('#failure-event').text()).toContain('3-D Secure')
     expect(wrapper.find('#retry-button').exists()).toBe(false)
 
     expect(reportVivaFailure).toHaveBeenCalledWith({
@@ -72,8 +73,9 @@ describe('FailureVivawallet', () => {
   it('does not store a failure without an EventId', () => {
     query.value = { s: '1234567890123456' }
 
-    mountPage()
+    const wrapper = mountPage()
 
+    expect(wrapper.find('#failure-event').exists()).toBe(false)
     expect(reportFailure).not.toHaveBeenCalled()
   })
 
