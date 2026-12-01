@@ -30,6 +30,8 @@
   "paymentFailure_technical": "Bei der Zahlungsabwicklung ist ein technischer Fehler aufgetreten. Bitte versuchen Sie es später erneut.",
   "paymentFailure_unknown": "Die Zahlung konnte nicht abgeschlossen werden. Es wurde nichts abgebucht.",
   "paymentFailure_code": "Fehlercode",
+  "paymentFailure_retry": "Erneut bezahlen",
+  "paymentFailure_retryFailed": "Der neue Bezahlvorgang konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
   "tryagain": "Erneut versuchen",
   "return": "Start",
   "Order Code": "Bestellnummer",

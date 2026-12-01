@@ -17,6 +17,11 @@ import type { orderItem } from '@/stores/payment'
 
 const responseBody = (response: AxiosResponse) => response.data
 
+export interface PaymentFailure {
+  eventId: number | null
+  retryable: boolean
+}
+
 const sleep = (ms: number) => (response: AxiosResponse) =>
   new Promise<AxiosResponse>((resolve) => setTimeout(() => resolve(response), ms))
 
@@ -59,6 +64,10 @@ const VivaWallet = {
       .then(responseBody),
   reportFailure: (orderCode: string, eventId: string): Promise<void> =>
     apiInstance.post(VIVAWALLET_PAYMENT_FAILURE, { orderCode, eventId }).then(() => undefined),
+  paymentFailure: (orderCode: string): Promise<PaymentFailure> =>
+    apiInstance.get(`${VIVAWALLET_PAYMENT_FAILURE}${orderCode}/`).then(responseBody),
+  retryOrder: (orderCode: string): Promise<VivaWalletResponse> =>
+    apiInstance.post(`${VIVAWALLET_PAYMENT_FAILURE}${orderCode}/retry/`).then(responseBody),
   verifyAdminPayment: (orderCode: string): Promise<VivaWalletVerification> =>
     apiInstance
       .get(ORDERS_UNVERIFIED_API_URL + 'code/' + orderCode + '/verify/', {
