@@ -87,6 +87,13 @@ function refreshAccessToken(): Promise<boolean> {
   return refreshTokenPromise
 }
 
+// A customer whose phone lost its connection (common for the shop, opened on the street via
+// the vendor's QR code) cannot reach the backend either, but that says nothing about the
+// backend - only report unreachable requests while the browser itself believes it is online.
+function browserOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false
+}
+
 apiInstance.interceptors.response.use(
   (response) => {
     setLastRequestId(requestIdFromHeaders(response.headers))
@@ -111,7 +118,7 @@ apiInstance.interceptors.response.use(
           login()
         }
       }
-    } else if (!error.config?.skipUnreachableReport) {
+    } else if (!error.config?.skipUnreachableReport && !browserOffline()) {
       // No response at all: the request never reached the backend (offline, DNS/
       // connection failure, timeout, CORS). A normal 4xx/5xx already has error.response
       // and is handled above - this is the "backend unreachable" case, and unlike a
