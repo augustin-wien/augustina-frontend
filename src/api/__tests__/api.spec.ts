@@ -69,6 +69,19 @@ describe('apiInstance', () => {
     expect(captureException).not.toHaveBeenCalled()
   })
 
+  it('does not report a backend-unreachable error while the browser is offline', async () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+
+    try {
+      const error = await apiInstance.get('http://127.0.0.1:1/').catch((e) => e)
+
+      expect(error.response).toBeUndefined()
+      expect(captureException).not.toHaveBeenCalled()
+    } finally {
+      onLine.mockRestore()
+    }
+  })
+
   // A real 4xx/5xx has error.response and must not be misreported as the
   // backend being unreachable.
   it('does not tag a normal HTTP error response as backend-unreachable', async () => {
