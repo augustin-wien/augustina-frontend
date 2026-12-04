@@ -23,11 +23,14 @@ const queryValue = (key: string) => {
 
 // Viva redirects here with s (order code), eventId and eci after a declined or aborted payment
 const vivaOrderCode = queryValue('s')
-const eventId = queryValue('eventId') || queryValue('EventId')
+const redirectEventId = queryValue('eventId') || queryValue('EventId')
 const eci = queryValue('eci') || queryValue('ECI')
-const declinedAtViva = vivaOrderCode !== '' || eventId !== ''
-const reason = vivaFailureReason(eventId)
-const eventText = computed(() => vivaEventText(eventId, locale.value))
+const declinedAtViva = vivaOrderCode !== '' || redirectEventId !== ''
+const eventId = ref(redirectEventId)
+const reason = computed(() => vivaFailureReason(eventId.value))
+const eventText = computed(() => vivaEventText(eventId.value, locale.value))
+const retryable = ref(false)
+const restarting = ref(false)
 
 const orderCodeFromVerification = () => {
   const raw = paymentStore.transactionID || queryValue('orderCode')
@@ -37,19 +40,67 @@ const orderCodeFromVerification = () => {
 
 const orderCode = declinedAtViva ? vivaOrderCode : orderCodeFromVerification()
 
-onMounted(() => {
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// The failure webhook can arrive after the redirect, so a missing EventId is asked for a few times
+async function loadFailure() {
+  const attempts = redirectEventId ? 1 : 3
+
+  for (let i = 0; i < attempts; i++) {
+    if (i > 0) {
+      await wait(2000)
+    }
+
+    try {
+      const failure = await agent.VivaWallet.paymentFailure(vivaOrderCode)
+
+      retryable.value = failure.retryable
+
+      if (!eventId.value && failure.eventId !== null) {
+        eventId.value = String(failure.eventId)
+      }
+    } catch {
+      return
+    }
+
+    if (eventId.value) {
+      return
+    }
+  }
+}
+
+onMounted(async () => {
   if (!paymentStore.transactionID && route.query.orderCode) {
     paymentStore.transactionID = route.query.orderCode as string
   }
 
-  if (declinedAtViva) {
-    reportVivaFailure({ orderCode: vivaOrderCode, eventId, eci })
+  if (!declinedAtViva) {
+    return
   }
 
-  if (/^\d+$/.test(vivaOrderCode) && /^\d+$/.test(eventId)) {
-    agent.VivaWallet.reportFailure(vivaOrderCode, eventId).catch(() => undefined)
+  if (/^\d+$/.test(vivaOrderCode) && /^\d+$/.test(redirectEventId)) {
+    agent.VivaWallet.reportFailure(vivaOrderCode, redirectEventId).catch(() => undefined)
   }
+
+  if (/^\d+$/.test(vivaOrderCode)) {
+    await loadFailure()
+  }
+
+  reportVivaFailure({ orderCode: vivaOrderCode, eventId: eventId.value, eci })
 })
+
+const payAgain = async () => {
+  restarting.value = true
+
+  try {
+    const response = await agent.VivaWallet.retryOrder(vivaOrderCode)
+
+    window.location.href = response.SmartCheckoutURL
+  } catch {
+    restarting.value = false
+    toast.value = { message: t('paymentFailure_retryFailed'), type: 'error' }
+  }
+}
 
 const retry = () => {
   paymentStore.failedCount = 0
@@ -121,6 +172,21 @@ const currentTime = new Date().toLocaleString()
             @click="retry"
           >
             {{ $t('tryagain') }}
+          </button>
+          <button
+            v-if="declinedAtViva && retryable"
+            id="pay-again-button"
+            class="rounded-full text-center p-5 customfont text-3xl font font-semibold w-full"
+            :style="
+              'background-color:' +
+              settStore.settings.Color +
+              ';color:' +
+              settStore.settings.FontColor
+            "
+            :disabled="restarting"
+            @click="payAgain"
+          >
+            {{ $t('paymentFailure_retry') }}
           </button>
           <FeedbackForm class="mt-4" />
         </div>

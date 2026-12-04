@@ -28,6 +28,8 @@
   "paymentFailure_technical": "A technical error occurred while processing the payment. Please try again later.",
   "paymentFailure_unknown": "The payment could not be completed. Nothing was charged.",
   "paymentFailure_code": "Error code",
+  "paymentFailure_retry": "Pay again",
+  "paymentFailure_retryFailed": "The new payment could not be started. Please try again.",
   "tryagain": "Try again",
   "return": "Home",
   "Order Code": "Order Code",
