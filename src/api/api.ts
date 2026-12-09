@@ -452,6 +452,7 @@ export async function patchSettings(updatedSettings: Settings) {
   )
 
   formData.append('Favicon', updatedSettings.Favicon || '')
+  formData.append('NewsletterLogo', updatedSettings.NewsletterLogo || '')
   formData.append('QRCodeSettings', updatedSettings.QRCodeSettings ?? '')
   formData.append('QRCodeEnableLogo', (updatedSettings.QRCodeEnableLogo ?? false).toString())
 

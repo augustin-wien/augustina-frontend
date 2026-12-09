@@ -1,4 +1,4 @@
-import { NEWSLETTER_API_URL, SETTINGS_API_URL } from '@/api/endpoints'
+import { BASE_URL, NEWSLETTER_API_URL, SETTINGS_API_URL } from '@/api/endpoints'
 
 export interface NewsletterFormSettings {
   NewsletterEnabled?: boolean
@@ -9,6 +9,8 @@ export interface NewsletterFormSettings {
   NewsletterConsentText?: string
   NewsletterSuccessText?: string
   NewsletterCustomCSS?: string
+  NewsletterLogo?: string
+  NewspaperName?: string
   PrivacyPolicyUrl?: string
   Color?: string
   FontColor?: string
@@ -33,6 +35,11 @@ export async function fetchNewsletterFormSettings(): Promise<NewsletterFormSetti
 
   const body = (await res.json()) as { Settings?: NewsletterFormSettings }
   return body.Settings ?? {}
+}
+
+// The backend stores uploaded images as paths below its own address
+export function backendImageUrl(path: string): string {
+  return BASE_URL.replace(/\/$/, '') + path
 }
 
 export async function subscribeToNewsletter(data: NewsletterSubscription): Promise<void> {

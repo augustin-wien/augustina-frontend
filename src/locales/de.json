@@ -850,7 +850,10 @@
   "newsletterConsentTextLabel": "Einwilligungstext",
   "newsletterSuccessTextLabel": "Text nach dem Absenden",
   "newsletterCustomCSSLabel": "Eigenes CSS für das Anmeldeformular",
-  "newsletterCustomCSSHint": "Wird im eingebetteten Formular geladen und bei Deployments nicht überschrieben. Klassen: #newsletter-signup, .newsletter-title, .newsletter-intro, .newsletter-label, .newsletter-input, .newsletter-consent, .newsletter-button, .newsletter-done, .newsletter-error, .free-issue",
+  "newsletterCustomCSSHint": "Wird im eingebetteten Formular geladen und bei Deployments nicht überschrieben. Klassen: #newsletter-signup, .newsletter-logo, .newsletter-title, .newsletter-intro, .newsletter-label, .newsletter-input, .newsletter-consent, .newsletter-button, .newsletter-done, .newsletter-error, .free-issue",
+  "newsletterLogoLabel": "Logo des Anmeldeformulars",
+  "newsletterLogoHint": "PNG, wird über dem Formular angezeigt. Ohne Logo zeigt das Formular keines. Mit logo=0 in der Adresse lässt es sich im eingebetteten Formular ausblenden.",
+  "newsletterLogoRemove": "Logo entfernen",
   "newsletterMailTemplatesHint": "Die Texte der Newsletter-E-Mails (Bestätigung, Gratis-Ausgabe) sind unter Einstellungen → E-Mail Vorlagen bearbeitbar.",
   "newsletterConfirmedTitle": "Danke für deine Anmeldung!",
   "newsletterConfirmed": "Deine Newsletter-Anmeldung ist bestätigt.",
@@ -859,6 +862,7 @@
   "newsletterConfirmFailed": "Die Bestätigung hat nicht geklappt. Bitte versuche es später noch einmal.",
   "newsletterSignupAgain": "Neu anmelden",
   "newsletterUnsubscribeTitle": "Vom Newsletter abmelden",
+  "newsletterUnsubscribeTitleNamed": "Vom {name}-Newsletter abmelden",
   "newsletterUnsubscribeIntro": "Gib die Mailadresse ein, mit der du den Newsletter bekommst.",
   "newsletterUnsubscribeConfirm": "Möchtest du den Newsletter abbestellen?",
   "newsletterUnsubscribe": "Abmelden",
@@ -900,5 +904,6 @@
   "newsletterCopy": "Kopieren",
   "newsletterCopied": "In die Zwischenablage kopiert",
   "newsletterCopyFailed": "Kopieren ist fehlgeschlagen",
+  "newsletterCopyEmail": "E-Mail-Adresse kopieren",
   "notifyAbonementsNewsletter": "{count} Newsletter-Abonnent:innen bekommen die Ausgabe gratis."
 }

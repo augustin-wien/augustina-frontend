@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  backendImageUrl,
   fetchNewsletterFormSettings,
   NewsletterRequestError,
   subscribeToNewsletter
@@ -11,6 +12,12 @@ const respond = (status: number, body: unknown = {}) =>
 afterEach(() => vi.unstubAllGlobals())
 
 describe('newsletter api', () => {
+  it('builds image URLs below the backend address', () => {
+    expect(backendImageUrl('/img/newsletter-logo.png?v=1')).toBe(
+      'http://localhost:3000/img/newsletter-logo.png?v=1'
+    )
+  })
+
   it('loads the public settings', async () => {
     const fetch = respond(200, { Settings: { NewsletterEnabled: true }, Keycloak: {} })
     vi.stubGlobal('fetch', fetch)

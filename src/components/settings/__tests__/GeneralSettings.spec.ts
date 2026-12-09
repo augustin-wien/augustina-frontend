@@ -191,6 +191,39 @@ describe('GeneralSettings', () => {
     expect(savedForm().get('NewsletterCustomCSS')).toBe('')
   })
 
+  it('uploads, previews and removes the newsletter logo', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:newsletter')
+
+    const wrapper = await mountSettings('modules', {
+      NewsletterEnabled: true,
+      NewsletterLogo: '/img/newsletter-logo.png?v=1'
+    })
+
+    expect(wrapper.get('#newsletterLogoPreview').attributes('src')).toBe(
+      'http://backend/img/newsletter-logo.png?v=1'
+    )
+
+    const input = wrapper.get('#newsletterLogo')
+    Object.defineProperty(input.element, 'files', { value: [], configurable: true })
+    await input.trigger('change')
+    expect(wrapper.get('#newsletterLogoPreview').attributes('src')).toContain('newsletter-logo.png')
+
+    const file = new File(['x'], 'logo.png', { type: 'image/png' })
+    Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
+    await input.trigger('change')
+    expect(wrapper.get('#newsletterLogoPreview').attributes('src')).toBe('blob:newsletter')
+
+    await (wrapper.vm as unknown as { saveSettings: () => Promise<boolean> }).saveSettings()
+    expect(savedForm().get('NewsletterLogo')).toBeInstanceOf(File)
+
+    await wrapper.get('#newsletterLogoRemove').trigger('click')
+    expect(wrapper.find('#newsletterLogoPreview').exists()).toBe(false)
+    expect(wrapper.find('#newsletterLogoRemove').exists()).toBe(false)
+
+    await (wrapper.vm as unknown as { saveSettings: () => Promise<boolean> }).saveSettings()
+    expect(savedForm().get('NewsletterLogo')).toBe('')
+  })
+
   it('follows settings that arrive after mount', async () => {
     const wrapper = await mountSettings('modules', { MatomoUrl: '' })
 

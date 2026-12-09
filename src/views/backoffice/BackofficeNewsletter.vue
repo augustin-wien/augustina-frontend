@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faCopy } from '@fortawesome/free-solid-svg-icons'
 import {
   addNewsletterSubscriber,
   deleteNewsletterSubscriber,
@@ -11,7 +13,6 @@ import {
 import type { NewsletterStatus, NewsletterSubscriber } from '@/api/api'
 import { apiErrorMessage } from '@/utils/apiError'
 import { exportAsCsv } from '@/utils/utils'
-import { maskEmail } from '@/utils/maskEmail'
 import { newsletterCsvRows } from '@/utils/newsletterCsv'
 import { useAuthLoad } from '@/composables/useAuthLoad'
 import { useSettingsStore } from '@/stores/settings'
@@ -241,7 +242,18 @@ const copy = async (text: string) => {
             </thead>
             <tbody>
               <tr v-for="s in displaySubscribers" :key="s.ID">
-                <td>{{ maskEmail(s.Email) }}</td>
+                <td>
+                  <span class="email">{{ s.Email }}</span>
+                  <button
+                    type="button"
+                    class="copy-email"
+                    :title="$t('newsletterCopyEmail')"
+                    :aria-label="$t('newsletterCopyEmail')"
+                    @click="copy(s.Email)"
+                  >
+                    <font-awesome-icon :icon="faCopy" />
+                  </button>
+                </td>
                 <td>{{ [s.FirstName, s.LastName].filter(Boolean).join(' ') || '–' }}</td>
                 <td>
                   <Badge :variant="statusVariants[s.Status]">
@@ -359,6 +371,23 @@ const copy = async (text: string) => {
 </template>
 
 <style scoped>
+.email {
+  user-select: all;
+}
+
+.copy-email {
+  margin-left: 6px;
+  padding: 2px 4px;
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.copy-email:hover {
+  color: inherit;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;

@@ -14,6 +14,11 @@ const route = useRoute()
 const { t, locale } = useI18n()
 const settStore = useSettingsStore()
 
+const heading = computed(() => {
+  const name = settStore.settings.NewspaperName?.trim()
+  return name ? t('newsletterUnsubscribeTitleNamed', { name }) : t('newsletterUnsubscribeTitle')
+})
+
 const token = computed(() => (typeof route.query.token === 'string' ? route.query.token : ''))
 const email = ref('')
 const captchaPayload = ref('')
@@ -64,7 +69,7 @@ const unsubscribe = async () => {
   <component :is="$route.meta.layout || 'div'">
     <template #main>
       <div id="newsletter-unsubscribe" class="w-full max-w-xl mx-auto px-4 pb-8">
-        <h1 class="text-3xl font-bold text-center mb-6">{{ $t('newsletterUnsubscribeTitle') }}</h1>
+        <h1 class="text-3xl font-bold text-center mb-6">{{ heading }}</h1>
 
         <div v-if="done" id="newsletter-unsubscribed" class="text-center" role="status">
           <p class="text-xl font-semibold mb-2">{{ $t('newsletterUnsubscribedTitle') }}</p>

@@ -4,8 +4,9 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h, onMounted } from 'vue'
 import NewsletterUnsubscribe from '@/views/NewsletterUnsubscribe.vue'
 
-const { query, unsubscribeNewsletter, captchaReset } = vi.hoisted(() => ({
+const { query, settings, unsubscribeNewsletter, captchaReset } = vi.hoisted(() => ({
   query: { value: {} as Record<string, string> },
+  settings: { value: {} as Record<string, string> },
   unsubscribeNewsletter: vi.fn(),
   captchaReset: vi.fn()
 }))
@@ -14,13 +15,16 @@ vi.mock('vue-router', () => ({ useRoute: () => ({ query: query.value }) }))
 
 vi.mock('vue-i18n', async (importOriginal) => ({
   ...(await importOriginal<typeof import('vue-i18n')>()),
-  useI18n: () => ({ t: (key: string) => key })
+  useI18n: () => ({
+    t: (key: string, params?: Record<string, string>) =>
+      params ? `${key}:${JSON.stringify(params)}` : key
+  })
 }))
 
 vi.mock('@/api/api', () => ({ unsubscribeNewsletter }))
 
 vi.mock('@/stores/settings', () => ({
-  useSettingsStore: () => ({ settings: { Color: '#000', FontColor: '#fff' } })
+  useSettingsStore: () => ({ settings: settings.value })
 }))
 
 vi.mock('@/components/newsletter/NewsletterCaptcha.vue', () => ({
@@ -62,6 +66,20 @@ describe('NewsletterUnsubscribe', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     query.value = {}
+    settings.value = { Color: '#000', FontColor: '#fff' }
+  })
+
+  it('names the newspaper in the heading', async () => {
+    settings.value.NewspaperName = ' Augustin '
+    const wrapper = await mountPage()
+
+    expect(wrapper.get('h1').text()).toBe('newsletterUnsubscribeTitleNamed:{"name":"Augustin"}')
+  })
+
+  it('uses the general heading without a newspaper name', async () => {
+    const wrapper = await mountPage()
+
+    expect(wrapper.get('h1').text()).toBe('newsletterUnsubscribeTitle')
   })
 
   it('unsubscribes with the token after the click', async () => {

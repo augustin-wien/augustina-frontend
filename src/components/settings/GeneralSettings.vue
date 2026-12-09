@@ -109,6 +109,7 @@ const vendorEmailPostfixHint = computed(() =>
 const newLogo = ref('')
 const newFavicon = ref('')
 const newQrCodeLogo = ref('')
+const newNewsletterLogo = ref('')
 
 watch(
   () => props.updatedSettings,
@@ -143,6 +144,26 @@ const updateQRCodeLogo = (event: Event) => {
   if (!file) return
   localSettings.value.QRCodeLogoImgUrl = file as unknown as string
   newQrCodeLogo.value = URL.createObjectURL(file)
+}
+
+const newsletterLogoPreview = computed(() => {
+  const logo = localSettings.value.NewsletterLogo
+  if (!logo) return ''
+  return typeof logo === 'string' ? props.url.replace(/\/$/, '') + logo : newNewsletterLogo.value
+})
+
+const updateNewsletterLogo = (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input?.files?.[0]
+  if (!file) return
+  localSettings.value.NewsletterLogo = file
+  newNewsletterLogo.value = URL.createObjectURL(file)
+  input.value = ''
+}
+
+const removeNewsletterLogo = () => {
+  localSettings.value.NewsletterLogo = ''
+  newNewsletterLogo.value = ''
 }
 
 const saveSettings = async (): Promise<boolean> => {
@@ -442,6 +463,30 @@ defineExpose({ saveSettings })
             <span>{{ $t('newsletterFreeIssue') }}</span>
           </label>
           <p class="voucher-module-hint">{{ $t('newsletterFreeIssueHint') }}</p>
+          <FormField :label="$t('newsletterLogoLabel')" :hint="$t('newsletterLogoHint')">
+            <img
+              v-if="newsletterLogoPreview"
+              id="newsletterLogoPreview"
+              :src="newsletterLogoPreview"
+              alt="Newsletter logo"
+              class="preview-image"
+            />
+            <input
+              id="newsletterLogo"
+              type="file"
+              accept="image/png"
+              class="aug-input"
+              @change="updateNewsletterLogo"
+            />
+            <Button
+              v-if="localSettings.NewsletterLogo"
+              id="newsletterLogoRemove"
+              variant="secondary"
+              @click="removeNewsletterLogo"
+            >
+              {{ $t('newsletterLogoRemove') }}
+            </Button>
+          </FormField>
           <p class="voucher-module-hint">{{ $t('newsletterTextsHint') }}</p>
           <FormField :label="$t('newsletterFormTitleLabel')" for="newsletterFormTitle">
             <input

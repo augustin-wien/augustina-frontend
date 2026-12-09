@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h, onMounted } from 'vue'
 import NewsletterSignup from '@/newsletter/NewsletterSignup.vue'
-import { NewsletterRequestError } from '@/newsletter/api'
+import { backendImageUrl, NewsletterRequestError } from '@/newsletter/api'
 
 const { settings, fetchSettings, subscribeNewsletter, captchaReset } = vi.hoisted(() => ({
   settings: { value: {} as Record<string, unknown> },
@@ -175,6 +175,31 @@ describe('NewsletterSignup', () => {
 
     expect(document.head.querySelector('#newsletter-custom-css')).toBeNull()
     wrapper.unmount()
+  })
+
+  it('shows the logo from the backoffice above the form', async () => {
+    settings.value.NewsletterLogo = '/img/newsletter-logo.png?v=1a2b'
+    settings.value.NewspaperName = 'Augustin'
+    const wrapper = await mountPage()
+
+    const logo = wrapper.get('#newsletter-logo')
+    expect(logo.attributes('src')).toBe(backendImageUrl('/img/newsletter-logo.png?v=1a2b'))
+    expect(logo.attributes('alt')).toBe('Augustin')
+    expect(wrapper.get('#newsletter-signup').element.firstElementChild).toBe(logo.element)
+  })
+
+  it('shows no logo without one in the backoffice', async () => {
+    const wrapper = await mountPage()
+
+    expect(wrapper.find('#newsletter-logo').exists()).toBe(false)
+  })
+
+  it('hides the logo when embedded with logo=0', async () => {
+    setQuery('?logo=0')
+    settings.value.NewsletterLogo = '/img/newsletter-logo.png?v=1a2b'
+    const wrapper = await mountPage()
+
+    expect(wrapper.find('#newsletter-logo').exists()).toBe(false)
   })
 
   it('shows that the newsletter is switched off', async () => {

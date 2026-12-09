@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import NewsletterCaptcha from '@/components/newsletter/NewsletterCaptcha.vue'
 import { suggestEmailCorrection } from '@/utils/emailTypo'
 import {
+  backendImageUrl,
   fetchNewsletterFormSettings,
   NewsletterRequestError,
   subscribeToNewsletter,
@@ -30,12 +31,17 @@ const error = ref('')
 const emailSuggestion = ref<string | null>(null)
 
 const showTitle = query.get('title') !== '0'
+const showLogo = query.get('logo') !== '0'
 const enabled = computed(() => settings.value.NewsletterEnabled === true)
 const freeIssue = computed(() => enabled.value && settings.value.NewsletterFreeIssueEnabled)
 const emailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value))
 const privacyUrl = computed(() => settings.value.PrivacyPolicyUrl)
 const accent = computed(() => settings.value.Color || '#000')
 const accentText = computed(() => settings.value.FontColor || '#fff')
+
+const logoUrl = computed(() =>
+  showLogo && settings.value.NewsletterLogo ? backendImageUrl(settings.value.NewsletterLogo) : ''
+)
 
 const customText = (value: string | undefined, fallback: string) => value?.trim() || fallback
 
@@ -161,6 +167,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div id="newsletter-signup" ref="root" class="newsletter-embed">
+    <img
+      v-if="logoUrl"
+      id="newsletter-logo"
+      :src="logoUrl"
+      :alt="settings.NewspaperName || 'Logo'"
+      class="newsletter-logo"
+    />
     <h1 v-if="showTitle" class="newsletter-title">{{ title }}</h1>
 
     <p v-if="settingsLoaded && !enabled" id="newsletter-disabled" class="newsletter-text">
@@ -281,6 +294,14 @@ body {
   max-width: 32rem;
   padding: 1rem;
   color: inherit;
+}
+
+.newsletter-logo {
+  display: block;
+  max-width: 100%;
+  max-height: 8rem;
+  height: auto;
+  margin: 0 auto 1.25rem;
 }
 
 .newsletter-title {

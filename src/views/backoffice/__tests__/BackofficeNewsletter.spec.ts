@@ -131,7 +131,7 @@ describe('BackofficeNewsletter', () => {
     const wrapper = await mountPage()
 
     expect(rows(wrapper)).toHaveLength(3)
-    expect(rows(wrapper)[0]!.text()).toContain('a***@e***.com')
+    expect(rows(wrapper)[0]!.get('.email').text()).toBe('anna@example.com')
     expect(rows(wrapper)[0]!.text()).toContain('Anna Berger')
     expect(rows(wrapper)[2]!.text()).toContain('newsletterLegacy')
     expect(wrapper.text()).toContain('newsletterStatus_confirmed: 1')
@@ -141,6 +141,22 @@ describe('BackofficeNewsletter', () => {
     expect(rows(wrapper)[1]!.text()).toContain('newsletterResend')
     expect(rows(wrapper)[0]!.text()).not.toContain('newsletterResend')
     expect(rows(wrapper)[2]!.text()).not.toContain('newsletterUnsubscribe')
+  })
+
+  it('copies an address from the list', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.assign(navigator, { clipboard: { writeText } })
+    const wrapper = await mountPage()
+
+    await rows(wrapper)[2]!.get('.copy-email').trigger('click')
+    await flushPromises()
+    expect(writeText).toHaveBeenCalledWith('cora@example.com')
+    expect(wrapper.get('.toast').text()).toBe('success')
+
+    writeText.mockRejectedValue(new Error('denied'))
+    await rows(wrapper)[2]!.get('.copy-email').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.toast').text()).toBe('error')
   })
 
   it('filters by status and search', async () => {

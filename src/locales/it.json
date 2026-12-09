@@ -799,7 +799,10 @@
   "newsletterConsentTextLabel": "Testo di consenso",
   "newsletterSuccessTextLabel": "Testo dopo l'invio",
   "newsletterCustomCSSLabel": "CSS personalizzato per il modulo di iscrizione",
-  "newsletterCustomCSSHint": "Viene caricato nel modulo incorporato e non viene sovrascritto dai deployment. Classi: #newsletter-signup, .newsletter-title, .newsletter-intro, .newsletter-label, .newsletter-input, .newsletter-consent, .newsletter-button, .newsletter-done, .newsletter-error, .free-issue",
+  "newsletterCustomCSSHint": "Viene caricato nel modulo incorporato e non viene sovrascritto dai deployment. Classi: #newsletter-signup, .newsletter-logo, .newsletter-title, .newsletter-intro, .newsletter-label, .newsletter-input, .newsletter-consent, .newsletter-button, .newsletter-done, .newsletter-error, .free-issue",
+  "newsletterLogoLabel": "Logo del modulo di iscrizione",
+  "newsletterLogoHint": "PNG, mostrato sopra il modulo. Senza logo il modulo non ne mostra nessuno. Con logo=0 nell'indirizzo lo si nasconde nel modulo incorporato.",
+  "newsletterLogoRemove": "Rimuovi logo",
   "newsletterMailTemplatesHint": "I testi delle email della newsletter (conferma, numero gratuito) si modificano in Impostazioni → Modelli e-mail.",
   "newsletterConfirmedTitle": "Grazie per l'iscrizione!",
   "newsletterConfirmed": "La tua iscrizione alla newsletter è confermata.",
@@ -808,6 +811,7 @@
   "newsletterConfirmFailed": "La conferma non è riuscita. Riprova più tardi.",
   "newsletterSignupAgain": "Iscriviti di nuovo",
   "newsletterUnsubscribeTitle": "Annulla l'iscrizione alla newsletter",
+  "newsletterUnsubscribeTitleNamed": "Annulla l'iscrizione alla newsletter di {name}",
   "newsletterUnsubscribeIntro": "Inserisci l'indirizzo email con cui ricevi la newsletter.",
   "newsletterUnsubscribeConfirm": "Vuoi annullare l'iscrizione alla newsletter?",
   "newsletterUnsubscribe": "Annulla iscrizione",
@@ -849,5 +853,6 @@
   "newsletterCopy": "Copia",
   "newsletterCopied": "Copiato negli appunti",
   "newsletterCopyFailed": "Copia non riuscita",
+  "newsletterCopyEmail": "Copia indirizzo email",
   "notifyAbonementsNewsletter": "{count} iscritti alla newsletter ricevono l'edizione gratis."
 }

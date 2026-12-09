@@ -70,6 +70,7 @@ export interface Settings {
   NewsletterConsentText?: string
   NewsletterSuccessText?: string
   NewsletterCustomCSS?: string
+  NewsletterLogo?: string | File
   IDScanEnabled: boolean
   NextcloudEnabled: boolean
   SteckbriefEnabled?: boolean

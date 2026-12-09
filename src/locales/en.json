@@ -850,7 +850,10 @@
   "newsletterConsentTextLabel": "Consent text",
   "newsletterSuccessTextLabel": "Text after submitting",
   "newsletterCustomCSSLabel": "Custom CSS for the sign-up form",
-  "newsletterCustomCSSHint": "Loaded in the embedded form and not overwritten by deployments. Classes: #newsletter-signup, .newsletter-title, .newsletter-intro, .newsletter-label, .newsletter-input, .newsletter-consent, .newsletter-button, .newsletter-done, .newsletter-error, .free-issue",
+  "newsletterCustomCSSHint": "Loaded in the embedded form and not overwritten by deployments. Classes: #newsletter-signup, .newsletter-logo, .newsletter-title, .newsletter-intro, .newsletter-label, .newsletter-input, .newsletter-consent, .newsletter-button, .newsletter-done, .newsletter-error, .free-issue",
+  "newsletterLogoLabel": "Sign-up form logo",
+  "newsletterLogoHint": "PNG, shown above the form. Without a logo the form shows none. Add logo=0 to the address to hide it in an embedded form.",
+  "newsletterLogoRemove": "Remove logo",
   "newsletterMailTemplatesHint": "The texts of the newsletter emails (confirmation, free issue) can be edited under Settings → Email templates.",
   "newsletterConfirmedTitle": "Thank you for signing up!",
   "newsletterConfirmed": "Your newsletter sign-up is confirmed.",
@@ -859,6 +862,7 @@
   "newsletterConfirmFailed": "The confirmation did not work. Please try again later.",
   "newsletterSignupAgain": "Sign up again",
   "newsletterUnsubscribeTitle": "Unsubscribe from the newsletter",
+  "newsletterUnsubscribeTitleNamed": "Unsubscribe from the {name} newsletter",
   "newsletterUnsubscribeIntro": "Enter the email address you receive the newsletter at.",
   "newsletterUnsubscribeConfirm": "Do you want to unsubscribe from the newsletter?",
   "newsletterUnsubscribe": "Unsubscribe",
@@ -900,5 +904,6 @@
   "newsletterCopy": "Copy",
   "newsletterCopied": "Copied to the clipboard",
   "newsletterCopyFailed": "Copying failed",
+  "newsletterCopyEmail": "Copy email address",
   "notifyAbonementsNewsletter": "{count} newsletter subscribers get the issue for free."
 }
