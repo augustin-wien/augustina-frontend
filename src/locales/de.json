@@ -842,5 +842,18 @@
   "unverifiedOrderReconcileError": "Automatische Prüfung",
   "email": "E-Mail",
   "select": "Auswählen",
-  "status": "Status"
+  "status": "Status",
+  "settingsSystem": "System",
+  "healthTitle": "Systemprüfung",
+  "healthIntro": "Prüft Keycloak, die WordPress-Integration und den Mailserver. Es wird nichts verändert und keine Mail gesendet.",
+  "healthRerun": "Erneut prüfen",
+  "healthRunning": "Prüfung läuft …",
+  "healthRequestFailed": "Die Prüfung konnte nicht ausgeführt werden. Bitte später erneut versuchen.",
+  "healthCheckedAt": "Geprüft um {time}",
+  "healthAllOk": "Alles in Ordnung",
+  "healthSomeWarnings": "Es gibt Hinweise",
+  "healthSomeErrors": "Es gibt Fehler",
+  "healthOk": "OK",
+  "healthWarning": "Hinweis",
+  "healthError": "Fehler"
 }

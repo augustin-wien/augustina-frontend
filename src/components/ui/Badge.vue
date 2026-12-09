@@ -1,5 +1,5 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ variant?: 'success' | 'danger' | 'info' | 'neutral' }>(), {
+withDefaults(defineProps<{ variant?: 'success' | 'warning' | 'danger' | 'info' | 'neutral' }>(), {
   variant: 'neutral'
 })
 </script>
@@ -23,6 +23,10 @@ withDefaults(defineProps<{ variant?: 'success' | 'danger' | 'info' | 'neutral' }
 .aug-badge-success {
   background: var(--color-success-bg);
   color: var(--color-success);
+}
+.aug-badge-warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
 }
 .aug-badge-danger {
   background: var(--color-danger-bg);

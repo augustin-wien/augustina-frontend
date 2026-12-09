@@ -842,5 +842,18 @@
   "unverifiedOrderReconcileError": "Automatic check",
   "email": "Email",
   "select": "Select",
-  "status": "Status"
+  "status": "Status",
+  "settingsSystem": "System",
+  "healthTitle": "System check",
+  "healthIntro": "Checks Keycloak, the WordPress integration and the mail server. Nothing is changed and no mail is sent.",
+  "healthRerun": "Check again",
+  "healthRunning": "Checking …",
+  "healthRequestFailed": "The check could not be run. Please try again later.",
+  "healthCheckedAt": "Checked at {time}",
+  "healthAllOk": "Everything is fine",
+  "healthSomeWarnings": "There are warnings",
+  "healthSomeErrors": "There are errors",
+  "healthOk": "OK",
+  "healthWarning": "Warning",
+  "healthError": "Error"
 }

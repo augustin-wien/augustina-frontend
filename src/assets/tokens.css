@@ -21,6 +21,8 @@
   --color-success-bg: #e6f6ec;
   --color-danger: #c23a3a;
   --color-danger-bg: #fbeaea;
+  --color-warning: #9a5b00;
+  --color-warning-bg: #fdf1dc;
   --color-info: #3357c7;
   --color-info-bg: #eaeffe;
 
@@ -44,6 +46,8 @@
     --color-success-bg: #113322;
     --color-danger: #ef5f57;
     --color-danger-bg: #3a1717;
+    --color-warning: #f0b44c;
+    --color-warning-bg: #3a2a0e;
     --color-info: #7c9cf0;
     --color-info-bg: #16213d;
   }
@@ -63,6 +67,8 @@
     --color-success-bg: #113322;
     --color-danger: #ef5f57;
     --color-danger-bg: #3a1717;
+    --color-warning: #f0b44c;
+    --color-warning-bg: #3a2a0e;
     --color-info: #7c9cf0;
     --color-info-bg: #16213d;
   }

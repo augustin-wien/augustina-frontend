@@ -8,6 +8,7 @@ import QrCodeSettings from '@/components/QrCodeSettings.vue'
 import GeneralSettings from '@/components/settings/GeneralSettings.vue'
 import StylesSettings from '@/components/settings/StylesSettings.vue'
 import MailTemplatesSettings from '@/components/settings/MailTemplatesSettings.vue'
+import SystemHealth from '@/components/settings/SystemHealth.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import Button from '@/components/ui/Button.vue'
 
@@ -149,7 +150,7 @@ const saveCurrentTab = () => {
   // mailtemplates: save is per-template inside the editor
 }
 
-type SettingsTab = 'general' | 'modules' | 'qrcode' | 'styles' | 'mailtemplates'
+type SettingsTab = 'general' | 'modules' | 'qrcode' | 'styles' | 'mailtemplates' | 'system'
 const currentTab = ref<SettingsTab>('general')
 
 // These tabs are sections of the same form, saved together
@@ -212,6 +213,14 @@ const settingsSection = computed(() =>
           >
             {{ $t('Mail Templates') }}
           </button>
+          <button
+            type="button"
+            class="tab-btn"
+            :class="{ 'tab-btn-active': currentTab === 'system' }"
+            @click="currentTab = 'system'"
+          >
+            {{ $t('settingsSystem') }}
+          </button>
         </div>
 
         <GeneralSettings
@@ -243,11 +252,13 @@ const settingsSection = computed(() =>
           @saved="showToast('success', $event)"
           @error="showToast('error', $event)"
         />
+        <!-- v-if: the checks contact Keycloak, WordPress and the mail server, so they only run when the tab is opened -->
+        <SystemHealth v-if="currentTab === 'system'" />
         <Toast v-if="toast" :toast="toast" @close="toast = null" />
       </div>
 
       <!-- Sticky save footer (hidden on mail templates tab since save is per-template) -->
-      <div v-if="currentTab !== 'mailtemplates'" class="save-footer">
+      <div v-if="currentTab !== 'mailtemplates' && currentTab !== 'system'" class="save-footer">
         <Button variant="primary" :disabled="!adminSettingsLoaded" @click="saveCurrentTab()">
           {{ $t('save') }}
         </Button>
