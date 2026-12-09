@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { AxiosError } from 'axios'
 import Chart from 'chart.js/auto'
 import QRCodeStyling from 'qr-code-styling'
 import { RandomInput, exportAsCsv, formatCredit, formatDate, transformToFloat } from '@/utils/utils'
@@ -215,6 +216,14 @@ describe('initSentry', () => {
 
     console.error(navigationFailure)
     expect(sentry.captureException).toHaveBeenCalledTimes(2)
+
+    console.error('failed to verify payment', new AxiosError('Network Error', 'ERR_NETWORK'))
+    expect(sentry.captureException).toHaveBeenCalledTimes(2)
+
+    const httpError = new AxiosError('Request failed with status code 500', 'ERR_BAD_RESPONSE')
+    httpError.response = { status: 500 } as never
+    console.error('failed', httpError)
+    expect(sentry.captureException).toHaveBeenNthCalledWith(3, httpError)
 
     console.error = originalError
     vi.doUnmock('@sentry/vue')

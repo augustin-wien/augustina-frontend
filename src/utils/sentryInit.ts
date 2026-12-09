@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/vue'
+import axios from 'axios'
 import type { App } from 'vue'
 import { isNavigationFailure, type Router } from 'vue-router'
 import { registerSentry, sentryConfigured, sentryDsn } from '@/utils/sentry'
@@ -108,6 +109,11 @@ export function initSentry(app: App, router: Router) {
       // groups by its actual stack trace instead of by the joined string, which differs
       // per call (order ids, timestamps, ...) and would never group repeats together.
       const realError = args.find((arg): arg is Error => arg instanceof Error)
+
+      // A request without any response is reported once by the API interceptor
+      if (axios.isAxiosError(realError) && !realError.response) {
+        return
+      }
 
       if (realError) {
         Sentry.captureException(realError)
