@@ -1,4 +1,4 @@
-import type { AxiosAdapter, InternalAxiosRequestConfig } from 'axios'
+import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { registerSentry } from '@/utils/sentry'
 import { apiInstance } from '@/api/api'
@@ -9,12 +9,19 @@ import { apiInstance } from '@/api/api'
 interface MockScope {
   setTag: ReturnType<typeof vi.fn>
   setContext: ReturnType<typeof vi.fn>
+  setLevel: ReturnType<typeof vi.fn>
+  setFingerprint: ReturnType<typeof vi.fn>
 }
 
 // vi.mock is hoisted above every import in this file, so the mock functions it
 // references have to be created through vi.hoisted rather than plain consts.
 const { scope, captureException, withScope, updateToken, login } = vi.hoisted(() => {
-  const scope: MockScope = { setTag: vi.fn(), setContext: vi.fn() }
+  const scope: MockScope = {
+    setTag: vi.fn(),
+    setContext: vi.fn(),
+    setLevel: vi.fn(),
+    setFingerprint: vi.fn()
+  }
 
   return {
     scope,
@@ -45,6 +52,8 @@ describe('apiInstance', () => {
     withScope.mockClear()
     scope.setTag.mockClear()
     scope.setContext.mockClear()
+    scope.setLevel.mockClear()
+    scope.setFingerprint.mockClear()
     updateToken.mockReset()
     login.mockClear()
   })
@@ -57,6 +66,34 @@ describe('apiInstance', () => {
 
     expect(error.response).toBeUndefined()
     expect(scope.setTag).toHaveBeenCalledWith('error_type', 'backend_unreachable')
+    expect(captureException).toHaveBeenCalledWith(error)
+  })
+
+  it('groups all backend-unreachable errors into one warning', async () => {
+    await apiInstance.get('http://127.0.0.1:1/').catch((e) => e)
+    await apiInstance.post('http://127.0.0.1:1/orders/').catch((e) => e)
+
+    expect(captureException).toHaveBeenCalledTimes(2)
+    expect(scope.setLevel).toHaveBeenCalledWith('warning')
+    expect(scope.setFingerprint).toHaveBeenNthCalledWith(1, ['backend_unreachable'])
+    expect(scope.setFingerprint).toHaveBeenNthCalledWith(2, ['backend_unreachable'])
+  })
+
+  it('does not report a request the browser aborted when the page was left', async () => {
+    const error = await apiInstance
+      .get('http://127.0.0.1:1/', { adapter: abortedAdapter })
+      .catch((e) => e)
+
+    expect(error.code).toBe('ECONNABORTED')
+    expect(captureException).not.toHaveBeenCalled()
+  })
+
+  it('still reports a request that timed out', async () => {
+    const error = await apiInstance
+      .get('http://127.0.0.1:1/', { adapter: timeoutAdapter })
+      .catch((e) => e)
+
+    expect(error.code).toBe('ECONNABORTED')
     expect(captureException).toHaveBeenCalledWith(error)
   })
 
@@ -157,4 +194,13 @@ const unauthorizedAdapter: AxiosAdapter = async (config: InternalAxiosRequestCon
   })
 
   throw error
+}
+
+// What axios' XHR adapter throws when the browser aborts the request (page unload/reload)
+const abortedAdapter: AxiosAdapter = async (config: InternalAxiosRequestConfig) => {
+  throw new AxiosError('Request aborted', AxiosError.ECONNABORTED, config)
+}
+
+const timeoutAdapter: AxiosAdapter = async (config: InternalAxiosRequestConfig) => {
+  throw new AxiosError('timeout of 1000ms exceeded', AxiosError.ECONNABORTED, config)
 }
