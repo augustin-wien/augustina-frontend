@@ -78,9 +78,16 @@ describe('reportVivaFailure', () => {
     )
   })
 
-  it('groups reports without an EventId under none', () => {
+  it('groups reports by EventId', () => {
+    reportVivaFailure({ orderCode: '1', eventId: '10051', eci: '' })
+
+    expect(scope.setFingerprint).toHaveBeenCalledWith(['payment_failed', '10051'])
+  })
+
+  it('does not report a payment cancelled without an EventId', () => {
     reportVivaFailure({ orderCode: '1', eventId: '', eci: '' })
 
-    expect(scope.setFingerprint).toHaveBeenCalledWith(['payment_failed', 'none'])
+    expect(withScope).not.toHaveBeenCalled()
+    expect(captureMessage).not.toHaveBeenCalled()
   })
 })

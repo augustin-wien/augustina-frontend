@@ -94,6 +94,11 @@ function browserOffline(): boolean {
   return typeof navigator !== 'undefined' && navigator.onLine === false
 }
 
+// The browser cancels open requests when the user leaves or reloads the page
+function abortedByBrowser(error: { code?: string; message?: string }): boolean {
+  return error.code === 'ECONNABORTED' && error.message === 'Request aborted'
+}
+
 apiInstance.interceptors.response.use(
   (response) => {
     setLastRequestId(requestIdFromHeaders(response.headers))
@@ -118,15 +123,22 @@ apiInstance.interceptors.response.use(
           login()
         }
       }
-    } else if (!error.config?.skipUnreachableReport && !browserOffline()) {
+    } else if (
+      !error.config?.skipUnreachableReport &&
+      !browserOffline() &&
+      !abortedByBrowser(error)
+    ) {
       // No response at all: the request never reached the backend (offline, DNS/
       // connection failure, timeout, CORS). A normal 4xx/5xx already has error.response
-      // and is handled above - this is the "backend unreachable" case, and unlike a
-      // thrown Error it wouldn't otherwise reach Sentry via the console.error override.
+      // and is handled above - this is the "backend unreachable" case. Mostly the cause is
+      // the customer's network, so all of them go into one warning: an outage shows up as
+      // a spike there.
       const Sentry = getSentry()
 
       Sentry?.withScope((scope) => {
         scope.setTag('error_type', 'backend_unreachable')
+        scope.setLevel('warning')
+        scope.setFingerprint(['backend_unreachable'])
 
         scope.setContext('request', {
           url: error.config?.url,

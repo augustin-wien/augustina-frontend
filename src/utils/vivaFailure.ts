@@ -84,19 +84,21 @@ export interface VivaFailure {
 }
 
 export function reportVivaFailure(failure: VivaFailure) {
+  // Without an EventId the customer cancelled on the Viva page; nothing failed
+  if (!failure.eventId) {
+    return
+  }
+
   const reason = vivaFailureReason(failure.eventId)
   const Sentry = getSentry()
 
   Sentry?.withScope((scope) => {
     scope.setTag('error_type', 'payment_failed')
-    scope.setTag('payment_event_id', failure.eventId || 'none')
+    scope.setTag('payment_event_id', failure.eventId)
     scope.setTag('payment_failure_reason', reason)
     scope.setContext('payment', { ...failure, reason })
-    scope.setFingerprint(['payment_failed', failure.eventId || 'none'])
+    scope.setFingerprint(['payment_failed', failure.eventId])
 
-    Sentry.captureMessage(
-      `Payment failed at VivaWallet (EventId ${failure.eventId || 'none'})`,
-      'warning'
-    )
+    Sentry.captureMessage(`Payment failed at VivaWallet (EventId ${failure.eventId})`, 'warning')
   })
 }
