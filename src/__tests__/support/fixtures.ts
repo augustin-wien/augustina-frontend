@@ -250,8 +250,6 @@ export const customer = (overrides: Partial<Customer> = {}): Customer => ({
   firstname: 'Karl',
   lastname: 'Kunde',
   licensegroups: ['digital_edition'],
-  newsletter: true,
-  newsletter_at: '2026-01-01T00:00:00Z',
   created_at: '2025-06-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
   purchase_count: 3,

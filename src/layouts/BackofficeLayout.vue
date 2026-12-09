@@ -25,7 +25,8 @@ import {
   faMapLocation,
   faLocationDot,
   faAreaChart,
-  faGift
+  faGift,
+  faEnvelopeOpenText
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { computed, onMounted, watch, ref } from 'vue'
@@ -81,6 +82,15 @@ const navGroups = computed<NavGroup[]>(() => {
         ...(settings.value.VoucherEnabled
           ? [{ to: '/backoffice/vouchers', labelKey: 'menuVouchers', icon: faGift }]
           : [])
+      ]
+    })
+  }
+
+  if (settings.value.NewsletterEnabled) {
+    groups.push({
+      labelKey: 'newsletter',
+      items: [
+        { to: '/backoffice/newsletter', labelKey: 'menuNewsletter', icon: faEnvelopeOpenText }
       ]
     })
   }

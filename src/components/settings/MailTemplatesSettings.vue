@@ -141,6 +141,19 @@ const TEMPLATE_VARS: Record<string, { name: string; desc: string }[]> = {
   onlineIssuePublished: [
     { name: '{{.IssueName}}', desc: 'Name der Ausgabe' },
     { name: '{{.ImageURL}}', desc: 'URL zum Titelbild' }
+  ],
+  newsletterConfirmation: [
+    { name: '{{.ConfirmURL}}', desc: 'Link zum Bestätigen der Anmeldung' },
+    { name: '{{.UnsubscribeURL}}', desc: 'Link zum Abmelden' },
+    { name: '{{.FirstName}}', desc: 'Vorname (optional)' },
+    { name: '{{.EMAIL}}', desc: 'E-Mail-Adresse' }
+  ],
+  newsletterFreeIssue: [
+    { name: '{{.IssueName}}', desc: 'Name der Ausgabe' },
+    { name: '{{.ImageURL}}', desc: 'URL zum Titelbild' },
+    { name: '{{.URL}}', desc: 'Link zur Ausgabe' },
+    { name: '{{.FirstName}}', desc: 'Vorname (optional)' },
+    { name: '{{.UnsubscribeURL}}', desc: 'Link zum Abmelden' }
   ]
 }
 
@@ -184,7 +197,10 @@ const DEMO_VALUES: Record<string, string> = {
   ToDate: '2026-12-31',
   Status: 'active',
   IssueName: 'Augustin Ausgabe Juni 2026',
-  ImageURL: 'https://placehold.co/600x400?text=Augustin+Cover'
+  ImageURL: 'https://placehold.co/600x400?text=Augustin+Cover',
+  FirstName: 'Maria',
+  ConfirmURL: 'https://augustin.wien/newsletter/confirm?token=abc123',
+  UnsubscribeURL: 'https://augustin.wien/newsletter/unsubscribe?token=abc123'
 }
 
 function renderPreview(body: string): string {

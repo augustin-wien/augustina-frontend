@@ -1,0 +1,21 @@
+{
+  "newsletterSignupTitle": "Newsletter abonnieren",
+  "newsletterSignupIntro": "Melde dich für unseren Newsletter an. Du bekommst danach eine Mail mit einem Link, mit dem du die Anmeldung bestätigst.",
+  "newsletterFreeIssueOffer": "Als Dankeschön bekommst du die nächste Online-Ausgabe gratis.",
+  "newsletterConsent": "Mit der Anmeldung willigst du ein, dass wir dir den Newsletter per Mail schicken. Du kannst dich jederzeit abmelden.",
+  "newsletterPrivacyLink": "Datenschutzerklärung",
+  "newsletterCheckMailTitle": "Fast geschafft!",
+  "newsletterCheckMail": "Wir haben eine Mail an {email} geschickt. Bitte klicke auf den Link darin, um die Anmeldung zu bestätigen.",
+  "newsletterUnavailable": "Die Newsletter-Anmeldung ist derzeit nicht möglich.",
+  "newsletterCaptchaMissing": "Bitte bestätige zuerst, dass du kein Roboter bist.",
+  "newsletterTooManyAttempts": "Zu viele Versuche. Bitte versuche es in ein paar Minuten noch einmal.",
+  "newsletterSignupFailed": "Die Anmeldung hat nicht geklappt. Bitte prüfe deine Mailadresse und versuche es noch einmal.",
+  "newsletterSubscribe": "Anmelden",
+  "newsletterEmail": "E-Mail",
+  "newsletterFirstName": "Vorname",
+  "newsletterLastName": "Nachname",
+  "newsletterOptional": "optional",
+  "newsletterLoading": "Bitte warten …",
+  "newsletterInvalidEmail": "Bitte gib eine gültige E-Mail Adresse ein.",
+  "newsletterDidYouMean": "Meintest du"
+}

@@ -164,6 +164,18 @@ describe('BackofficeProductUpdate', () => {
     expect(requested('post', /notify-abonements/)).toHaveLength(2)
   })
 
+  it('says how many newsletter subscribers get the issue for free', async () => {
+    on('post', /notify-abonements/, { recipients: 3, alreadyMailed: 0, newsletterRecipients: 2 })
+    const wrapper = await open(4)
+
+    await notifyButton(wrapper).trigger('click')
+    await settle()
+    await wrapper.findAll('dialog[open] button').slice(-1)[0]!.trigger('click')
+    await settle()
+
+    expect(wrapper.text()).toContain(i18n.global.t('notifyAbonementsNewsletter', { count: 2 }))
+  })
+
   it('deletes the item together with its license', async () => {
     const wrapper = await open(4)
 

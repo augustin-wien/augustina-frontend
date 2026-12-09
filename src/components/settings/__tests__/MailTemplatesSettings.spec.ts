@@ -11,13 +11,20 @@ const templates = [
     Subject: 'Willkommen',
     Body: '<p>{{if .InviteURL}}Login{{else}}Kein Login{{end}} {{.URL}} {{if .Missing}}x{{end}} {{.Missing}}</p>'
   },
-  { ID: 2, Name: 'other', Subject: 'Andere', Body: 'Text' }
+  { ID: 2, Name: 'other', Subject: 'Andere', Body: 'Text' },
+  {
+    ID: 3,
+    Name: 'newsletterConfirmation',
+    Subject: 'Bitte bestätigen',
+    Body: '<p>Hallo{{if .FirstName}} {{.FirstName}}{{end}} {{.ConfirmURL}} {{.UnsubscribeURL}}</p>'
+  }
 ]
 
 const mountTemplates = async () => {
   on('get', /api\/mail-templates\/$/, templates)
   on('get', /api\/mail-templates\/welcome\/$/, templates[0])
   on('get', /api\/mail-templates\/other\/$/, templates[1])
+  on('get', /api\/mail-templates\/newsletterConfirmation\/$/, templates[2])
   const { wrapper } = await mountComponent(MailTemplatesSettings)
   vi.spyOn(console, 'error').mockImplementation(() => {})
   return wrapper
@@ -72,6 +79,23 @@ describe('MailTemplatesSettings', () => {
 
     await wrapper.findAll('.view-toggle-btn')[0].trigger('click')
     expect(wrapper.find('.body-textarea').exists()).toBe(true)
+  })
+
+  it('offers the variables of the newsletter confirmation and previews them', async () => {
+    const wrapper = await mountTemplates()
+    await select(wrapper, 2)
+
+    const chips = wrapper.findAll('.var-chip').map((c) => c.text())
+
+    for (const v of ['{{.ConfirmURL}}', '{{.UnsubscribeURL}}', '{{.FirstName}}', '{{.EMAIL}}']) {
+      expect(chips.some((c) => c.startsWith(v))).toBe(true)
+    }
+
+    await wrapper.findAll('.view-toggle-btn')[1].trigger('click')
+
+    expect(wrapper.get('.body-preview').attributes('srcdoc')).toBe(
+      '<p>Hallo Maria https://augustin.wien/newsletter/confirm?token=abc123 https://augustin.wien/newsletter/unsubscribe?token=abc123</p>'
+    )
   })
 
   it('inserts a variable at the cursor', async () => {

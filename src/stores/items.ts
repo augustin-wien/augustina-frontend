@@ -120,12 +120,16 @@ export const useItemsStore = defineStore('items', {
     async updateItem(updatedItem: ItemUpload) {
       return patchItem(updatedItem)
     },
-    // Mails a published online issue to the active abonnents who did not get it yet
-    async notifyAbonements(itemId: number): Promise<{ recipients: number; alreadyMailed: number }> {
+    // Mails a published online issue to the active abonnents who did not get it yet, and with
+    // the setting on to newsletter subscribers as their free issue
+    async notifyAbonements(
+      itemId: number
+    ): Promise<{ recipients: number; alreadyMailed: number; newsletterRecipients: number }> {
       const res = await notifyAbonements(itemId)
       return {
         recipients: res.data?.recipients ?? 0,
-        alreadyMailed: res.data?.alreadyMailed ?? 0
+        alreadyMailed: res.data?.alreadyMailed ?? 0,
+        newsletterRecipients: res.data?.newsletterRecipients ?? 0
       }
     },
     async deleteItem(itemId: number, deleteLicense = false) {

@@ -30,5 +30,7 @@ export const MAIL_TASKS_API_URL = `${BASE_URL}api/mail-tasks/`
 export const CUSTOMERS_API_URL = `${BASE_URL}api/customers/`
 export const ABONEMENTS_API_URL = `${BASE_URL}api/abonements/`
 export const VOUCHERS_API_URL = `${BASE_URL}api/vouchers/`
+export const NEWSLETTER_API_URL = `${BASE_URL}api/newsletter/`
+export const NEWSLETTER_CAPTCHA_URL = `${NEWSLETTER_API_URL}captcha/`
 export const CAMPAIGNS_API_URL = `${BASE_URL}api/campaigns/`
 export const FEEDBACK_API_URL = `${BASE_URL}api/feedback/`

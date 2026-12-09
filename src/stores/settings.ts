@@ -63,6 +63,13 @@ export interface Settings {
   FeedbackEnabled: boolean
   FeedbackEmail: string
   NewsletterEnabled: boolean
+  NewsletterFreeIssueEnabled?: boolean
+  NewsletterFormTitle?: string
+  NewsletterFormIntro?: string
+  NewsletterFreeIssueText?: string
+  NewsletterConsentText?: string
+  NewsletterSuccessText?: string
+  NewsletterCustomCSS?: string
   IDScanEnabled: boolean
   NextcloudEnabled: boolean
   SteckbriefEnabled?: boolean

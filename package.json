@@ -33,6 +33,7 @@
     "@vue/devtools-api": "^8.2.1",
     "@vuepic/vue-datepicker": "^14.1.0",
     "@vueuse/core": "^15.1.0",
+    "altcha": "^3.8.0",
     "axios": "^1.21.1",
     "chart.js": "^4.6.2",
     "date-fns": "^4.4.0",

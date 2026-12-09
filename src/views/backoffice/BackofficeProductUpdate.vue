@@ -277,13 +277,21 @@ const notifyAbonements = async () => {
   notifying.value = true
 
   try {
-    const { recipients, alreadyMailed } = await itemsStore.notifyAbonements(item.value.ID)
+    const { recipients, alreadyMailed, newsletterRecipients } = await itemsStore.notifyAbonements(
+      item.value.ID
+    )
 
-    if (recipients === 0 && alreadyMailed > 0) {
-      showToast('success', t('notifyAbonementsNoneNew', { count: alreadyMailed }))
-    } else {
-      showToast('success', t('notifyAbonementsSent', { count: recipients }))
-    }
+    const message =
+      recipients === 0 && alreadyMailed > 0
+        ? t('notifyAbonementsNoneNew', { count: alreadyMailed })
+        : t('notifyAbonementsSent', { count: recipients })
+
+    showToast(
+      'success',
+      newsletterRecipients > 0
+        ? `${message} ${t('notifyAbonementsNewsletter', { count: newsletterRecipients })}`
+        : message
+    )
 
     setTimeout(() => refreshMailStatusWhileOpen(), 1000)
   } catch (error) {

@@ -152,6 +152,45 @@ describe('GeneralSettings', () => {
     expect(savedForm().get('WordPressInviteURL')).toBe('')
   })
 
+  it('edits the newsletter texts and custom CSS only while the module is on', async () => {
+    const off = await mountSettings('modules', { NewsletterEnabled: false })
+    expect(off.find('#newsletterFormTitle').exists()).toBe(false)
+    expect(off.find('#newsletterCustomCSS').exists()).toBe(false)
+
+    const wrapper = await mountSettings('modules', {
+      NewsletterEnabled: true,
+      NewsletterFreeIssueEnabled: false
+    })
+
+    expect(wrapper.find('#newsletterFreeIssueText').exists()).toBe(false)
+
+    await wrapper.get('#newsletterFreeIssueEnabled').setValue(true)
+    await wrapper.get('#newsletterFormTitle').setValue('Bleib dran')
+    await wrapper.get('#newsletterFormIntro').setValue('Einmal im Monat')
+    await wrapper.get('#newsletterFreeIssueText').setValue('Gratis')
+    await wrapper.get('#newsletterConsentText').setValue('Einverstanden')
+    await wrapper.get('#newsletterSuccessText').setValue('Postfach')
+    await wrapper.get('#newsletterCustomCSS').setValue('.newsletter-button { color: red; }')
+    await (wrapper.vm as unknown as { saveSettings: () => Promise<boolean> }).saveSettings()
+
+    const form = savedForm()
+    expect(form.get('NewsletterFreeIssueEnabled')).toBe('true')
+    expect(form.get('NewsletterFormTitle')).toBe('Bleib dran')
+    expect(form.get('NewsletterFormIntro')).toBe('Einmal im Monat')
+    expect(form.get('NewsletterFreeIssueText')).toBe('Gratis')
+    expect(form.get('NewsletterConsentText')).toBe('Einverstanden')
+    expect(form.get('NewsletterSuccessText')).toBe('Postfach')
+    expect(form.get('NewsletterCustomCSS')).toBe('.newsletter-button { color: red; }')
+  })
+
+  it('sends empty newsletter texts when none are set', async () => {
+    const wrapper = await mountSettings('modules', { NewsletterEnabled: true })
+    await (wrapper.vm as unknown as { saveSettings: () => Promise<boolean> }).saveSettings()
+
+    expect(savedForm().get('NewsletterFormTitle')).toBe('')
+    expect(savedForm().get('NewsletterCustomCSS')).toBe('')
+  })
+
   it('follows settings that arrive after mount', async () => {
     const wrapper = await mountSettings('modules', { MatomoUrl: '' })
 
