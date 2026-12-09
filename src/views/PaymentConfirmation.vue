@@ -11,6 +11,7 @@ import FeedbackForm from '@/components/FeedbackForm.vue'
 import { itemTypeClass } from '@/utils/itemTypeClass'
 import { thumbnailPath } from '@/utils/itemImage'
 import { ORDER_VOUCHER_PDF } from '@/api/endpoints'
+import { readStorage } from '@/utils/storage'
 
 const DONATION_ITEM_ID = 2
 
@@ -162,7 +163,7 @@ const downloadPDF = (link: string) => {
 UpdateTime()
 const apiUrl = import.meta.env.VITE_API_URL
 
-const email = localStorage.getItem('email') || ''
+const email = readStorage('email') || ''
 </script>
 
 <template>

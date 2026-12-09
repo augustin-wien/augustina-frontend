@@ -3,12 +3,13 @@ import { ref } from 'vue'
 import { useSettingsStore } from '@/stores/settings'
 import { usePaymentStore } from '@/stores/payment'
 import { suggestEmailCorrection } from '@/utils/emailTypo'
+import { readStorage } from '@/utils/storage'
 
 const settStore = useSettingsStore()
 const paymentStore = usePaymentStore()
 
 const props = defineProps<{ licenceItem: { Name: string } }>()
-const email = ref(localStorage.getItem('email') ?? '')
+const email = ref(readStorage('email') ?? '')
 
 const validateEmail = (email: string) => {
   // Regular expression for a simple email validation

@@ -1,5 +1,5 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerSentry } from '@/utils/sentry'
 import agent from '@/api/agent'
 import { usePaymentStore } from '@/stores/payment'
@@ -125,5 +125,41 @@ describe('usePaymentStore.verifyPayment', () => {
 
     expect(captureException).not.toHaveBeenCalled()
     expect(captureMessage).not.toHaveBeenCalled()
+  })
+})
+
+describe('usePaymentStore email storage', () => {
+  const securityError = () => {
+    throw new DOMException('The operation is insecure.', 'SecurityError')
+  }
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    localStorage.clear()
+  })
+
+  afterEach(() => vi.restoreAllMocks())
+
+  it('loads the stored email', () => {
+    localStorage.setItem('email', 'a@example.org')
+    expect(usePaymentStore().email).toBe('a@example.org')
+  })
+
+  it('starts with an empty email when storage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(securityError)
+    expect(usePaymentStore().email).toBe('')
+  })
+
+  it('keeps the email in the store when storage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(securityError)
+    const store = usePaymentStore()
+
+    store.setEmail('a@example.org')
+    expect(store.email).toBe('a@example.org')
+  })
+
+  it('persists the email', () => {
+    usePaymentStore().setEmail('a@example.org')
+    expect(localStorage.getItem('email')).toBe('a@example.org')
   })
 })

@@ -16,15 +16,20 @@ export function isStaleChunkError(error: unknown): boolean {
 }
 
 // Reloads the page once so the browser fetches the current index.html and its chunks.
-// Returns false when a reload already happened within the last few seconds.
+// Returns false when a reload already happened within the last few seconds, or when
+// sessionStorage is blocked and a reload loop could not be detected.
 export function reloadForStaleChunk(path?: string): boolean {
-  const last = Number(sessionStorage.getItem(reloadKey) ?? 0)
+  try {
+    const last = Number(sessionStorage.getItem(reloadKey) ?? 0)
 
-  if (Date.now() - last < reloadInterval) {
+    if (Date.now() - last < reloadInterval) {
+      return false
+    }
+
+    sessionStorage.setItem(reloadKey, String(Date.now()))
+  } catch {
     return false
   }
-
-  sessionStorage.setItem(reloadKey, String(Date.now()))
 
   if (path && path !== window.location.pathname + window.location.search) {
     window.location.assign(path)

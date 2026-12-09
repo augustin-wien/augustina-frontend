@@ -7,6 +7,7 @@ import { usePaymentStore } from '@/stores/payment'
 import { useSettingsStore } from '@/stores/settings'
 import { useVendorStore } from '@/stores/vendor'
 import { getLastRequestId } from '@/utils/requestId'
+import { readStorage } from '@/utils/storage'
 
 const MAX_LENGTH = 2000
 
@@ -56,7 +57,7 @@ const attachedInfo = computed(() =>
 
 const toggle = () => {
   open.value = !open.value
-  if (open.value) email.value = localStorage.getItem('email') ?? ''
+  if (open.value) email.value = readStorage('email') ?? ''
   requestId.value = getLastRequestId()
 }
 
