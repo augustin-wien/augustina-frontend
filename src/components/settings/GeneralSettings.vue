@@ -109,6 +109,7 @@ const vendorEmailPostfixHint = computed(() =>
 const newLogo = ref('')
 const newFavicon = ref('')
 const newQrCodeLogo = ref('')
+const newNewsletterLogo = ref('')
 
 watch(
   () => props.updatedSettings,
@@ -143,6 +144,26 @@ const updateQRCodeLogo = (event: Event) => {
   if (!file) return
   localSettings.value.QRCodeLogoImgUrl = file as unknown as string
   newQrCodeLogo.value = URL.createObjectURL(file)
+}
+
+const newsletterLogoPreview = computed(() => {
+  const logo = localSettings.value.NewsletterLogo
+  if (!logo) return ''
+  return typeof logo === 'string' ? props.url.replace(/\/$/, '') + logo : newNewsletterLogo.value
+})
+
+const updateNewsletterLogo = (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input?.files?.[0]
+  if (!file) return
+  localSettings.value.NewsletterLogo = file
+  newNewsletterLogo.value = URL.createObjectURL(file)
+  input.value = ''
+}
+
+const removeNewsletterLogo = () => {
+  localSettings.value.NewsletterLogo = ''
+  newNewsletterLogo.value = ''
 }
 
 const saveSettings = async (): Promise<boolean> => {
@@ -431,7 +452,113 @@ defineExpose({ saveSettings })
           :icon="faEnvelopeOpenText"
           :title="$t('newsletter')"
           :description="$t('newsletterSettingsHint')"
-        />
+        >
+          <label class="aug-toggle">
+            <input
+              id="newsletterFreeIssueEnabled"
+              v-model="localSettings.NewsletterFreeIssueEnabled"
+              type="checkbox"
+            />
+            <span class="aug-toggle-track"></span>
+            <span>{{ $t('newsletterFreeIssue') }}</span>
+          </label>
+          <p class="voucher-module-hint">{{ $t('newsletterFreeIssueHint') }}</p>
+          <FormField :label="$t('newsletterLogoLabel')" :hint="$t('newsletterLogoHint')">
+            <img
+              v-if="newsletterLogoPreview"
+              id="newsletterLogoPreview"
+              :src="newsletterLogoPreview"
+              alt="Newsletter logo"
+              class="preview-image"
+            />
+            <input
+              id="newsletterLogo"
+              type="file"
+              accept="image/png"
+              class="aug-input"
+              @change="updateNewsletterLogo"
+            />
+            <Button
+              v-if="localSettings.NewsletterLogo"
+              id="newsletterLogoRemove"
+              variant="secondary"
+              @click="removeNewsletterLogo"
+            >
+              {{ $t('newsletterLogoRemove') }}
+            </Button>
+          </FormField>
+          <p class="voucher-module-hint">{{ $t('newsletterTextsHint') }}</p>
+          <FormField :label="$t('newsletterFormTitleLabel')" for="newsletterFormTitle">
+            <input
+              id="newsletterFormTitle"
+              v-model="localSettings.NewsletterFormTitle"
+              type="text"
+              maxlength="2000"
+              class="aug-input"
+              :placeholder="$t('newsletterSignupTitle')"
+            />
+          </FormField>
+          <FormField :label="$t('newsletterFormIntroLabel')" for="newsletterFormIntro">
+            <textarea
+              id="newsletterFormIntro"
+              v-model="localSettings.NewsletterFormIntro"
+              rows="2"
+              maxlength="2000"
+              class="aug-input"
+              :placeholder="$t('newsletterSignupIntro')"
+            ></textarea>
+          </FormField>
+          <FormField
+            v-if="localSettings.NewsletterFreeIssueEnabled"
+            :label="$t('newsletterFreeIssueTextLabel')"
+            for="newsletterFreeIssueText"
+          >
+            <textarea
+              id="newsletterFreeIssueText"
+              v-model="localSettings.NewsletterFreeIssueText"
+              rows="2"
+              maxlength="2000"
+              class="aug-input"
+              :placeholder="$t('newsletterFreeIssueOffer')"
+            ></textarea>
+          </FormField>
+          <FormField :label="$t('newsletterConsentTextLabel')" for="newsletterConsentText">
+            <textarea
+              id="newsletterConsentText"
+              v-model="localSettings.NewsletterConsentText"
+              rows="3"
+              maxlength="2000"
+              class="aug-input"
+              :placeholder="$t('newsletterConsent')"
+            ></textarea>
+          </FormField>
+          <FormField :label="$t('newsletterSuccessTextLabel')" for="newsletterSuccessText">
+            <textarea
+              id="newsletterSuccessText"
+              v-model="localSettings.NewsletterSuccessText"
+              rows="2"
+              maxlength="2000"
+              class="aug-input"
+              :placeholder="$t('newsletterCheckMail', { email: 'name@example.org' })"
+            ></textarea>
+          </FormField>
+          <FormField
+            :label="$t('newsletterCustomCSSLabel')"
+            :hint="$t('newsletterCustomCSSHint')"
+            for="newsletterCustomCSS"
+          >
+            <textarea
+              id="newsletterCustomCSS"
+              v-model="localSettings.NewsletterCustomCSS"
+              rows="6"
+              maxlength="50000"
+              spellcheck="false"
+              class="aug-input newsletter-css"
+              placeholder="#newsletter-signup .newsletter-button { border-radius: 4px; }"
+            ></textarea>
+          </FormField>
+          <p class="voucher-module-hint">{{ $t('newsletterMailTemplatesHint') }}</p>
+        </ModuleCard>
       </div>
 
       <h2 class="module-group-title">{{ $t('moduleGroupIntegrations') }}</h2>
@@ -657,6 +784,10 @@ defineExpose({ saveSettings })
 </template>
 
 <style scoped>
+.newsletter-css {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+}
 .voucher-module-hint {
   margin: 4px 0 0;
   font-size: 0.8rem;

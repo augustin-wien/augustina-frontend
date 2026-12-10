@@ -152,6 +152,78 @@ describe('GeneralSettings', () => {
     expect(savedForm().get('WordPressInviteURL')).toBe('')
   })
 
+  it('edits the newsletter texts and custom CSS only while the module is on', async () => {
+    const off = await mountSettings('modules', { NewsletterEnabled: false })
+    expect(off.find('#newsletterFormTitle').exists()).toBe(false)
+    expect(off.find('#newsletterCustomCSS').exists()).toBe(false)
+
+    const wrapper = await mountSettings('modules', {
+      NewsletterEnabled: true,
+      NewsletterFreeIssueEnabled: false
+    })
+
+    expect(wrapper.find('#newsletterFreeIssueText').exists()).toBe(false)
+
+    await wrapper.get('#newsletterFreeIssueEnabled').setValue(true)
+    await wrapper.get('#newsletterFormTitle').setValue('Bleib dran')
+    await wrapper.get('#newsletterFormIntro').setValue('Einmal im Monat')
+    await wrapper.get('#newsletterFreeIssueText').setValue('Gratis')
+    await wrapper.get('#newsletterConsentText').setValue('Einverstanden')
+    await wrapper.get('#newsletterSuccessText').setValue('Postfach')
+    await wrapper.get('#newsletterCustomCSS').setValue('.newsletter-button { color: red; }')
+    await (wrapper.vm as unknown as { saveSettings: () => Promise<boolean> }).saveSettings()
+
+    const form = savedForm()
+    expect(form.get('NewsletterFreeIssueEnabled')).toBe('true')
+    expect(form.get('NewsletterFormTitle')).toBe('Bleib dran')
+    expect(form.get('NewsletterFormIntro')).toBe('Einmal im Monat')
+    expect(form.get('NewsletterFreeIssueText')).toBe('Gratis')
+    expect(form.get('NewsletterConsentText')).toBe('Einverstanden')
+    expect(form.get('NewsletterSuccessText')).toBe('Postfach')
+    expect(form.get('NewsletterCustomCSS')).toBe('.newsletter-button { color: red; }')
+  })
+
+  it('sends empty newsletter texts when none are set', async () => {
+    const wrapper = await mountSettings('modules', { NewsletterEnabled: true })
+    await (wrapper.vm as unknown as { saveSettings: () => Promise<boolean> }).saveSettings()
+
+    expect(savedForm().get('NewsletterFormTitle')).toBe('')
+    expect(savedForm().get('NewsletterCustomCSS')).toBe('')
+  })
+
+  it('uploads, previews and removes the newsletter logo', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:newsletter')
+
+    const wrapper = await mountSettings('modules', {
+      NewsletterEnabled: true,
+      NewsletterLogo: '/img/newsletter-logo.png?v=1'
+    })
+
+    expect(wrapper.get('#newsletterLogoPreview').attributes('src')).toBe(
+      'http://backend/img/newsletter-logo.png?v=1'
+    )
+
+    const input = wrapper.get('#newsletterLogo')
+    Object.defineProperty(input.element, 'files', { value: [], configurable: true })
+    await input.trigger('change')
+    expect(wrapper.get('#newsletterLogoPreview').attributes('src')).toContain('newsletter-logo.png')
+
+    const file = new File(['x'], 'logo.png', { type: 'image/png' })
+    Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
+    await input.trigger('change')
+    expect(wrapper.get('#newsletterLogoPreview').attributes('src')).toBe('blob:newsletter')
+
+    await (wrapper.vm as unknown as { saveSettings: () => Promise<boolean> }).saveSettings()
+    expect(savedForm().get('NewsletterLogo')).toBeInstanceOf(File)
+
+    await wrapper.get('#newsletterLogoRemove').trigger('click')
+    expect(wrapper.find('#newsletterLogoPreview').exists()).toBe(false)
+    expect(wrapper.find('#newsletterLogoRemove').exists()).toBe(false)
+
+    await (wrapper.vm as unknown as { saveSettings: () => Promise<boolean> }).saveSettings()
+    expect(savedForm().get('NewsletterLogo')).toBe('')
+  })
+
   it('follows settings that arrive after mount', async () => {
     const wrapper = await mountSettings('modules', { MatomoUrl: '' })
 

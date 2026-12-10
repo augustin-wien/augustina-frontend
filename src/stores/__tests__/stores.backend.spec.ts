@@ -390,7 +390,7 @@ describe('useCustomerStore', () => {
 
 describe('useItemsStore', () => {
   it('loads the item lists and changes items', async () => {
-    on('post', /notify-abonements/, { recipients: 4, alreadyMailed: 1 })
+    on('post', /notify-abonements/, { recipients: 4, alreadyMailed: 1, newsletterRecipients: 2 })
     const store = useItemsStore()
 
     await store.getItems()
@@ -404,10 +404,20 @@ describe('useItemsStore', () => {
 
     expect(store.getitems).toHaveLength(7)
     expect(store.itemsWithArchived).toHaveLength(7)
-    expect(await store.notifyAbonements(4)).toEqual({ recipients: 4, alreadyMailed: 1 })
+
+    expect(await store.notifyAbonements(4)).toEqual({
+      recipients: 4,
+      alreadyMailed: 1,
+      newsletterRecipients: 2
+    })
 
     on('post', /notify-abonements/, {})
-    expect(await store.notifyAbonements(4)).toEqual({ recipients: 0, alreadyMailed: 0 })
+
+    expect(await store.notifyAbonements(4)).toEqual({
+      recipients: 0,
+      alreadyMailed: 0,
+      newsletterRecipients: 0
+    })
   })
 
   it('logs failures to load', async () => {

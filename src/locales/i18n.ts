@@ -3,43 +3,21 @@ import { createI18n } from 'vue-i18n'
 import en from './en.json'
 import de from './de.json'
 import it from './it.json'
+import newsletterDe from './newsletter/de.json'
+import newsletterEn from './newsletter/en.json'
+import newsletterIt from './newsletter/it.json'
+import { DEFAULT_LOCALE, LOCALE_STORAGE_KEY, detectLocale } from './detect'
 
-export const SUPPORTED_LOCALES = ['de', 'en', 'it'] as const
-export const LOCALE_STORAGE_KEY = 'locale'
-
-const DEFAULT_LOCALE = 'de'
-
-function isSupported(locale: string | null | undefined): locale is string {
-  return !!locale && (SUPPORTED_LOCALES as readonly string[]).includes(locale)
-}
-
-function storedLocale(): string | null {
-  try {
-    return window.localStorage.getItem(LOCALE_STORAGE_KEY)
-  } catch {
-    return null
-  }
-}
-
-function browserLocale(): string | undefined {
-  const languages = navigator.languages?.length ? navigator.languages : [navigator.language]
-  return languages.map((l) => l?.toLowerCase().split('-')[0]).find(isSupported)
-}
-
-export function detectLocale(): string {
-  const stored = storedLocale()
-  if (isSupported(stored)) return stored
-  return browserLocale() ?? DEFAULT_LOCALE
-}
+export { SUPPORTED_LOCALES, LOCALE_STORAGE_KEY, detectLocale } from './detect'
 
 const initialLocale = detectLocale()
 
 const i18n = createI18n({
   locale: initialLocale,
   messages: {
-    de: de,
-    en: en,
-    it: it
+    de: { ...de, ...newsletterDe },
+    en: { ...en, ...newsletterEn },
+    it: { ...it, ...newsletterIt }
   },
   fallbackLocale: DEFAULT_LOCALE,
   formatFallbackMessages: true

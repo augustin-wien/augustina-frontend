@@ -1,0 +1,21 @@
+{
+  "newsletterSignupTitle": "Iscriviti alla newsletter",
+  "newsletterSignupIntro": "Iscriviti alla nostra newsletter. Riceverai una mail con un link per confermare l'iscrizione.",
+  "newsletterFreeIssueOffer": "Come ringraziamento ricevi gratis la prossima edizione online.",
+  "newsletterConsent": "Iscrivendoti accetti di ricevere la newsletter via mail. Puoi annullare l'iscrizione in qualsiasi momento.",
+  "newsletterPrivacyLink": "Informativa sulla privacy",
+  "newsletterCheckMailTitle": "Quasi fatto!",
+  "newsletterCheckMail": "Abbiamo inviato una mail a {email}. Clicca sul link contenuto per confermare l'iscrizione.",
+  "newsletterUnavailable": "Al momento non è possibile iscriversi alla newsletter.",
+  "newsletterCaptchaMissing": "Conferma prima di non essere un robot.",
+  "newsletterTooManyAttempts": "Troppi tentativi. Riprova tra qualche minuto.",
+  "newsletterSignupFailed": "L'iscrizione non è riuscita. Controlla l'indirizzo email e riprova.",
+  "newsletterSubscribe": "Iscriviti",
+  "newsletterEmail": "E-mail",
+  "newsletterFirstName": "Nome",
+  "newsletterLastName": "Cognome",
+  "newsletterOptional": "facoltativo",
+  "newsletterLoading": "Attendere …",
+  "newsletterInvalidEmail": "Inserisci un indirizzo e-mail valido.",
+  "newsletterDidYouMean": "Intendevi"
+}

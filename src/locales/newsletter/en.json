@@ -1,0 +1,21 @@
+{
+  "newsletterSignupTitle": "Subscribe to the newsletter",
+  "newsletterSignupIntro": "Sign up for our newsletter. You will then get a mail with a link to confirm your sign-up.",
+  "newsletterFreeIssueOffer": "As a thank you, you get the next online issue for free.",
+  "newsletterConsent": "By signing up you agree that we send you the newsletter by mail. You can unsubscribe at any time.",
+  "newsletterPrivacyLink": "Privacy policy",
+  "newsletterCheckMailTitle": "Almost done!",
+  "newsletterCheckMail": "We sent a mail to {email}. Please click the link in it to confirm your sign-up.",
+  "newsletterUnavailable": "Signing up for the newsletter is not possible right now.",
+  "newsletterCaptchaMissing": "Please confirm that you are not a robot first.",
+  "newsletterTooManyAttempts": "Too many attempts. Please try again in a few minutes.",
+  "newsletterSignupFailed": "The sign-up did not work. Please check your email address and try again.",
+  "newsletterSubscribe": "Sign up",
+  "newsletterEmail": "Email",
+  "newsletterFirstName": "First name",
+  "newsletterLastName": "Last name",
+  "newsletterOptional": "optional",
+  "newsletterLoading": "Please wait …",
+  "newsletterInvalidEmail": "Please enter a valid email address.",
+  "newsletterDidYouMean": "Did you mean"
+}

@@ -343,6 +343,16 @@ const router = createRouter({
       component: () => import('@/views/backoffice/BackofficeVouchers.vue')
     },
     {
+      path: '/backoffice/newsletter',
+      name: 'Backoffice Newsletter',
+      meta: {
+        layout: BackofficeDefault,
+        requiresAuth: true,
+        title: 'Newsletter'
+      },
+      component: () => import('@/views/backoffice/BackofficeNewsletter.vue')
+    },
+    {
       path: '/backoffice/productsettings',
       name: 'Backoffice Product Settings',
       meta: {
@@ -502,6 +512,24 @@ const router = createRouter({
       component: () => import('@/views/RedeemVoucher.vue'),
       meta: {
         layout: Default
+      }
+    },
+    {
+      path: '/newsletter/confirm',
+      name: 'Newsletter Confirm',
+      component: () => import('@/views/NewsletterConfirm.vue'),
+      meta: {
+        layout: Default,
+        title: 'Newsletter'
+      }
+    },
+    {
+      path: '/newsletter/unsubscribe',
+      name: 'Newsletter Unsubscribe',
+      component: () => import('@/views/NewsletterUnsubscribe.vue'),
+      meta: {
+        layout: Default,
+        title: 'Newsletter'
       }
     },
     {

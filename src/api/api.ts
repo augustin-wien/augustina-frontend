@@ -40,6 +40,7 @@ import {
   CUSTOMERS_API_URL,
   ABONEMENTS_API_URL,
   VOUCHERS_API_URL,
+  NEWSLETTER_API_URL,
   FEEDBACK_API_URL,
   MAIL_TASKS_API_URL
 } from './endpoints'
@@ -451,6 +452,7 @@ export async function patchSettings(updatedSettings: Settings) {
   )
 
   formData.append('Favicon', updatedSettings.Favicon || '')
+  formData.append('NewsletterLogo', updatedSettings.NewsletterLogo || '')
   formData.append('QRCodeSettings', updatedSettings.QRCodeSettings ?? '')
   formData.append('QRCodeEnableLogo', (updatedSettings.QRCodeEnableLogo ?? false).toString())
 
@@ -485,6 +487,23 @@ export async function patchSettings(updatedSettings: Settings) {
   formData.append('FeedbackEnabled', (updatedSettings.FeedbackEnabled ?? false).toString())
   formData.append('FeedbackEmail', updatedSettings.FeedbackEmail ?? '')
   formData.append('NewsletterEnabled', (updatedSettings.NewsletterEnabled ?? false).toString())
+
+  formData.append(
+    'NewsletterFreeIssueEnabled',
+    (updatedSettings.NewsletterFreeIssueEnabled ?? false).toString()
+  )
+
+  for (const field of [
+    'NewsletterFormTitle',
+    'NewsletterFormIntro',
+    'NewsletterFreeIssueText',
+    'NewsletterConsentText',
+    'NewsletterSuccessText',
+    'NewsletterCustomCSS'
+  ] as const) {
+    formData.append(field, updatedSettings[field] ?? '')
+  }
+
   formData.append('IDScanEnabled', (updatedSettings.IDScanEnabled ?? false).toString())
   formData.append('NextcloudEnabled', (updatedSettings.NextcloudEnabled ?? false).toString())
   formData.append('SteckbriefEnabled', (updatedSettings.SteckbriefEnabled ?? false).toString())
@@ -1046,4 +1065,73 @@ export async function setVoucherDisabled(id: number, disabled: boolean) {
   return apiInstance.post<AbonementVoucher>(
     `${VOUCHERS_API_URL}${id}/${disabled ? 'disable' : 'enable'}/`
   )
+}
+
+// newsletter
+export type NewsletterStatus = 'pending' | 'confirmed' | 'unsubscribed'
+
+export interface NewsletterSubscriber {
+  ID: number
+  Email: string
+  FirstName: string
+  LastName: string
+  Status: NewsletterStatus
+  Source: 'checkout' | 'form' | 'backoffice' | string
+  RequestedAt: string
+  ConfirmedAt: string | null
+  UnsubscribedAt: string | null
+  FreeIssueItemID: number | null
+  FreeIssueAt: string | null
+  SyncedAt: string | null
+  UnsubscribeURL: string
+}
+
+export interface NewsletterSubscriberList {
+  Subscribers: NewsletterSubscriber[]
+  Counts: Record<NewsletterStatus, number>
+}
+
+// The challenge URL of the ALTCHA widget on the newsletter forms
+export async function confirmNewsletter(token: string) {
+  return apiInstance.post(`${NEWSLETTER_API_URL}confirm/`, { Token: token })
+}
+
+export async function unsubscribeNewsletter(
+  data: { Token: string } | { Email: string; Captcha: string }
+) {
+  return apiInstance.post(`${NEWSLETTER_API_URL}unsubscribe/`, data)
+}
+
+export async function fetchNewsletterSubscribers(
+  params: { status?: string; search?: string } = {}
+) {
+  return apiInstance.get<NewsletterSubscriberList>(`${NEWSLETTER_API_URL}subscribers/`, { params })
+}
+
+export async function addNewsletterSubscriber(data: {
+  Email: string
+  FirstName?: string
+  LastName?: string
+}) {
+  return apiInstance.post(`${NEWSLETTER_API_URL}subscribers/`, data)
+}
+
+export async function resendNewsletterConfirmation(id: number) {
+  return apiInstance.post(`${NEWSLETTER_API_URL}subscribers/${id}/resend/`)
+}
+
+export async function unsubscribeNewsletterSubscriber(id: number) {
+  return apiInstance.post(`${NEWSLETTER_API_URL}subscribers/${id}/unsubscribe/`)
+}
+
+// Marks the subscribers as taken over into another tool, or removes the mark
+export async function setNewsletterSynced(ids: number[], synced: boolean) {
+  return apiInstance.put<{ Updated: number }>(`${NEWSLETTER_API_URL}subscribers/synced/`, {
+    IDs: ids,
+    Synced: synced
+  })
+}
+
+export async function deleteNewsletterSubscriber(id: number) {
+  return apiInstance.delete(`${NEWSLETTER_API_URL}subscribers/${id}/`)
 }
