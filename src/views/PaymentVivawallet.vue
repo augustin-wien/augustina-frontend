@@ -7,6 +7,7 @@ import { useVendorStore } from '@/stores/vendor'
 import { onMounted, ref } from 'vue'
 import { trackCart } from '@/utils/matomo'
 import FeedbackForm from '@/components/FeedbackForm.vue'
+import { isBackendUnreachable } from '@/api/api'
 
 const shopStore = useShopStore()
 const paymentStore = usePaymentStore()
@@ -17,7 +18,26 @@ const items = shopStore.amount
 const errorMessage = ref('')
 const errorMessageDetail = ref('')
 const errorTimestamp = ref(new Date().toISOString())
+const canRetry = ref(false)
 const donation = shopStore.donation
+let itemsCleaned: typeof items = []
+
+function submitOrder() {
+  errorMessage.value = ''
+  errorMessageDetail.value = ''
+  canRetry.value = false
+
+  return paymentStore
+    .postOrder(itemsCleaned, 1, vendorStore.vendorid, paymentStore.email)
+    .catch((error) => {
+      errorMessage.value = error.message
+      errorMessageDetail.value = error.response?.data ?? ''
+      errorTimestamp.value = new Date().toISOString()
+      canRetry.value = isBackendUnreachable(error)
+      // eslint-disable-next-line no-console
+      console.log(error)
+    })
+}
 
 onMounted(() => {
   if (!(donation && donation > 0)) {
@@ -25,7 +45,7 @@ onMounted(() => {
   }
 
   // delete empty items
-  const itemsCleaned = items.filter((item) => item.quantity > 0)
+  itemsCleaned = items.filter((item) => item.quantity > 0)
 
   trackCart(
     settings.settings,
@@ -40,14 +60,7 @@ onMounted(() => {
     }))
   )
 
-  paymentStore
-    .postOrder(itemsCleaned, 1, vendorStore.vendorid, paymentStore.email)
-    .catch((error) => {
-      errorMessage.value = error.message
-      errorMessageDetail.value = error.response?.data ?? ''
-      // eslint-disable-next-line no-console
-      console.log(error)
-    })
+  submitOrder()
 })
 </script>
 
@@ -67,6 +80,17 @@ onMounted(() => {
             {{ errorMessageDetail }}
           </div>
           <div class="text-center">{{ errorTimestamp }}</div>
+          <div v-if="canRetry" class="text-center mt-6">
+            <button
+              id="retry-button"
+              type="button"
+              class="rounded-full text-center p-5 customfont text-3xl font-semibold w-full"
+              :style="'background-color:' + settings.settings.Color"
+              @click="submitOrder"
+            >
+              {{ $t('tryagain') }}
+            </button>
+          </div>
           <FeedbackForm class="mt-6" />
         </div>
       </main>
