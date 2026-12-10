@@ -845,7 +845,7 @@
   "status": "Status",
   "settingsSystem": "System",
   "healthTitle": "Systemprüfung",
-  "healthIntro": "Prüft Keycloak, die WordPress-Integration und den Mailserver. Es wird nichts verändert und keine Mail gesendet.",
+  "healthIntro": "Prüft Keycloak, die WordPress-Integration (wenn das Modul aktiv ist) und den Mailserver. Es wird nichts verändert und keine Mail gesendet.",
   "healthRerun": "Erneut prüfen",
   "healthRunning": "Prüfung läuft …",
   "healthRequestFailed": "Die Prüfung konnte nicht ausgeführt werden. Bitte später erneut versuchen.",

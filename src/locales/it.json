@@ -794,7 +794,7 @@
   "status": "Stato",
   "settingsSystem": "Sistema",
   "healthTitle": "Verifica del sistema",
-  "healthIntro": "Verifica Keycloak, l'integrazione WordPress e il server di posta. Non viene modificato nulla e non viene inviata alcuna e-mail.",
+  "healthIntro": "Verifica Keycloak, l'integrazione WordPress (se il modulo è attivo) e il server di posta. Non viene modificato nulla e non viene inviata alcuna e-mail.",
   "healthRerun": "Verifica di nuovo",
   "healthRunning": "Verifica in corso …",
   "healthRequestFailed": "Non è stato possibile eseguire la verifica. Riprova più tardi.",
