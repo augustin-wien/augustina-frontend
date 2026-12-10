@@ -56,4 +56,26 @@ describe('reloadForStaleChunk', () => {
     expect(reloadForStaleChunk()).toBe(false)
     expect(reload).toHaveBeenCalledOnce()
   })
+
+  it('does not reload when sessionStorage is blocked', () => {
+    const spy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError')
+    })
+
+    expect(reloadForStaleChunk()).toBe(false)
+    expect(reload).not.toHaveBeenCalled()
+    expect(assign).not.toHaveBeenCalled()
+    spy.mockRestore()
+  })
+
+  it('does not reload when writing to sessionStorage is blocked', () => {
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError')
+    })
+
+    expect(reloadForStaleChunk('/payment')).toBe(false)
+    expect(reload).not.toHaveBeenCalled()
+    expect(assign).not.toHaveBeenCalled()
+    spy.mockRestore()
+  })
 })
