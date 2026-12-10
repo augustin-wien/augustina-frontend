@@ -1060,6 +1060,7 @@ export interface NewsletterSubscriber {
   UnsubscribedAt: string | null
   FreeIssueItemID: number | null
   FreeIssueAt: string | null
+  SyncedAt: string | null
   UnsubscribeURL: string
 }
 
@@ -1099,6 +1100,14 @@ export async function resendNewsletterConfirmation(id: number) {
 
 export async function unsubscribeNewsletterSubscriber(id: number) {
   return apiInstance.post(`${NEWSLETTER_API_URL}subscribers/${id}/unsubscribe/`)
+}
+
+// Marks the subscribers as taken over into another tool, or removes the mark
+export async function setNewsletterSynced(ids: number[], synced: boolean) {
+  return apiInstance.put<{ Updated: number }>(`${NEWSLETTER_API_URL}subscribers/synced/`, {
+    IDs: ids,
+    Synced: synced
+  })
 }
 
 export async function deleteNewsletterSubscriber(id: number) {

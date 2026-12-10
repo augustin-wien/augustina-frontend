@@ -8,6 +8,7 @@ import {
   deleteNewsletterSubscriber,
   fetchNewsletterSubscribers,
   resendNewsletterConfirmation,
+  setNewsletterSynced,
   unsubscribeNewsletterSubscriber
 } from '@/api/api'
 import type { NewsletterStatus, NewsletterSubscriber } from '@/api/api'
@@ -30,6 +31,7 @@ const settingsStore = useSettingsStore()
 const subscribers = ref<NewsletterSubscriber[]>([])
 const counts = ref<Record<NewsletterStatus, number>>({ pending: 0, confirmed: 0, unsubscribed: 0 })
 const statusFilter = ref<NewsletterStatus | ''>('')
+const syncFilter = ref<'' | 'open' | 'synced'>('')
 const searchQuery = ref('')
 const toast = ref<{ type: string; message: string } | null>(null)
 
@@ -56,12 +58,17 @@ useAuthLoad(load)
 const formatDate = (date?: string | null) =>
   date ? new Date(date).toLocaleDateString(locale.value) : '–'
 
+// Confirmed and unsubscribed addresses still to be taken over into another tool
+const syncOpen = (s: NewsletterSubscriber) => s.Status !== 'pending' && !s.SyncedAt
+const openCount = computed(() => subscribers.value.filter(syncOpen).length)
+
 const displaySubscribers = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
 
   return subscribers.value.filter(
     (s) =>
       (!statusFilter.value || s.Status === statusFilter.value) &&
+      (!syncFilter.value || (syncFilter.value === 'open' ? syncOpen(s) : !!s.SyncedAt)) &&
       (!q ||
         s.Email.includes(q) ||
         s.FirstName.toLowerCase().includes(q) ||
@@ -85,6 +92,23 @@ const exportConfirmed = () => {
   ])
 
   exportAsCsv(rows, `newsletter_${new Date().toISOString().slice(0, 10)}`)
+}
+
+const markSynced = async (ids: number[], synced: boolean) => {
+  try {
+    await setNewsletterSynced(ids, synced)
+    await load()
+  } catch (err) {
+    showToast('error', `${t('newsletterActionFailed')} ${apiErrorMessage(err)}`)
+  }
+}
+
+const shownOpen = computed(() => displaySubscribers.value.filter(syncOpen))
+
+const markShownSynced = async () => {
+  const ids = shownOpen.value.map((s) => s.ID)
+  if (!ids.length || !window.confirm(t('newsletterMarkSyncedAsk', { count: ids.length }))) return
+  await markSynced(ids, true)
 }
 
 const resend = async (s: NewsletterSubscriber) => {
@@ -188,6 +212,17 @@ const copy = async (text: string) => {
           <option value="pending">{{ $t('newsletterStatus_pending') }}</option>
           <option value="unsubscribed">{{ $t('newsletterStatus_unsubscribed') }}</option>
         </select>
+        <select
+          id="newsletter-sync-filter"
+          v-model="syncFilter"
+          class="aug-input"
+          style="width: auto"
+          :aria-label="$t('newsletterSynced')"
+        >
+          <option value="">{{ $t('newsletterSyncFilterAll') }}</option>
+          <option value="open">{{ $t('newsletterSyncFilterOpen') }}</option>
+          <option value="synced">{{ $t('newsletterSynced') }}</option>
+        </select>
       </PageHeader>
     </template>
 
@@ -201,6 +236,8 @@ const copy = async (text: string) => {
           {{ $t('newsletterDisabledHint') }}
         </p>
 
+        <p class="sync-hint text-sm">{{ $t('newsletterSyncHint') }}</p>
+
         <div class="toolbar">
           <div class="counts">
             <Badge variant="success">
@@ -208,6 +245,9 @@ const copy = async (text: string) => {
             </Badge>
             <Badge variant="info">{{ $t('newsletterStatus_pending') }}: {{ counts.pending }}</Badge>
             <Badge>{{ $t('newsletterStatus_unsubscribed') }}: {{ counts.unsubscribed }}</Badge>
+            <Badge id="newsletter-open-count" :variant="openCount ? 'danger' : 'neutral'">
+              {{ $t('newsletterSyncFilterOpen') }}: {{ openCount }}
+            </Badge>
           </div>
           <div class="actions">
             <Button id="newsletter-add" variant="secondary" @click="addOpen = true">
@@ -215,6 +255,14 @@ const copy = async (text: string) => {
             </Button>
             <Button id="newsletter-embed" variant="secondary" @click="embedOpen = true">
               {{ $t('newsletterEmbed') }}
+            </Button>
+            <Button
+              id="newsletter-mark-synced"
+              variant="secondary"
+              :disabled="shownOpen.length === 0"
+              @click="markShownSynced"
+            >
+              {{ $t('newsletterMarkSynced', { count: shownOpen.length }) }}
             </Button>
             <Button
               id="newsletter-export"
@@ -237,6 +285,7 @@ const copy = async (text: string) => {
                 <th>{{ $t('newsletterRequestedAt') }}</th>
                 <th>{{ $t('newsletterConfirmedAt') }}</th>
                 <th>{{ $t('newsletterFreeIssueAt') }}</th>
+                <th :title="$t('newsletterSyncHint')">{{ $t('newsletterSynced') }}</th>
                 <th></th>
               </tr>
             </thead>
@@ -278,6 +327,19 @@ const copy = async (text: string) => {
                 </td>
                 <td>{{ formatDate(s.FreeIssueAt) }}</td>
                 <td>
+                  <label v-if="s.Status !== 'pending'" class="synced">
+                    <input
+                      type="checkbox"
+                      class="synced-toggle"
+                      :checked="!!s.SyncedAt"
+                      :aria-label="$t('newsletterSynced')"
+                      @change="markSynced([s.ID], !s.SyncedAt)"
+                    />
+                    <span v-if="s.SyncedAt" class="text-xs">{{ formatDate(s.SyncedAt) }}</span>
+                  </label>
+                  <template v-else>–</template>
+                </td>
+                <td>
                   <div class="actions">
                     <Button v-if="s.Status === 'pending'" variant="secondary" @click="resend(s)">
                       {{ $t('newsletterResend') }}
@@ -294,7 +356,7 @@ const copy = async (text: string) => {
                 </td>
               </tr>
               <tr v-if="displaySubscribers.length === 0">
-                <td colspan="8" class="p-4 text-center text-gray-500">
+                <td colspan="9" class="p-4 text-center text-gray-500">
                   {{ $t('newsletterNoSubscribers') }}
                 </td>
               </tr>
@@ -371,6 +433,17 @@ const copy = async (text: string) => {
 </template>
 
 <style scoped>
+.sync-hint {
+  margin-bottom: 12px;
+  color: var(--color-text-muted);
+}
+
+.synced {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .email {
   user-select: all;
 }

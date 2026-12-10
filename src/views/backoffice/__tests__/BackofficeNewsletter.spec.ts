@@ -12,6 +12,7 @@ import {
   deleteNewsletterSubscriber,
   fetchNewsletterSubscribers,
   resendNewsletterConfirmation,
+  setNewsletterSynced,
   unsubscribeNewsletterSubscriber
 } from '@/api/api'
 import type { NewsletterSubscriber } from '@/api/api'
@@ -22,6 +23,7 @@ vi.mock('@/api/api', () => ({
   addNewsletterSubscriber: vi.fn(),
   deleteNewsletterSubscriber: vi.fn(),
   resendNewsletterConfirmation: vi.fn(),
+  setNewsletterSynced: vi.fn(),
   unsubscribeNewsletterSubscriber: vi.fn()
 }))
 
@@ -39,6 +41,7 @@ const subscriber = (overrides: Partial<NewsletterSubscriber>): NewsletterSubscri
   UnsubscribedAt: null,
   FreeIssueItemID: null,
   FreeIssueAt: null,
+  SyncedAt: null,
   UnsubscribeURL: 'https://shop.test/newsletter/unsubscribe?token=a',
   ...overrides
 })
@@ -157,6 +160,68 @@ describe('BackofficeNewsletter', () => {
     await rows(wrapper)[2]!.get('.copy-email').trigger('click')
     await flushPromises()
     expect(wrapper.get('.toast').text()).toBe('error')
+  })
+
+  it('marks single entries as synced and removes the mark', async () => {
+    vi.mocked(fetchNewsletterSubscribers).mockResolvedValue({
+      data: {
+        Subscribers: [list[0], list[1], { ...list[2]!, SyncedAt: '2026-11-04T10:00:00Z' }],
+        Counts: { confirmed: 1, pending: 1, unsubscribed: 1 }
+      }
+    } as never)
+
+    vi.mocked(setNewsletterSynced).mockResolvedValue({ data: { Updated: 1 } } as never)
+    const wrapper = await mountPage()
+
+    expect(wrapper.get('#newsletter-open-count').text()).toContain('1')
+    expect(rows(wrapper)[1]!.find('.synced-toggle').exists()).toBe(false)
+    expect((rows(wrapper)[2]!.get('.synced-toggle').element as HTMLInputElement).checked).toBe(true)
+
+    await rows(wrapper)[0]!.get('.synced-toggle').trigger('change')
+    await flushPromises()
+    expect(setNewsletterSynced).toHaveBeenLastCalledWith([1], true)
+
+    await rows(wrapper)[2]!.get('.synced-toggle').trigger('change')
+    await flushPromises()
+    expect(setNewsletterSynced).toHaveBeenLastCalledWith([3], false)
+    expect(fetchNewsletterSubscribers).toHaveBeenCalledTimes(3)
+
+    await wrapper.get('#newsletter-sync-filter').setValue('open')
+    expect(rows(wrapper)).toHaveLength(1)
+    expect(rows(wrapper)[0]!.get('.email').text()).toBe('anna@example.com')
+
+    await wrapper.get('#newsletter-sync-filter').setValue('synced')
+    expect(rows(wrapper)[0]!.get('.email').text()).toBe('cora@example.com')
+  })
+
+  it('marks all shown open entries as synced after asking', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    vi.mocked(setNewsletterSynced).mockResolvedValue({ data: { Updated: 2 } } as never)
+    const wrapper = await mountPage()
+
+    const button = wrapper.get('#newsletter-mark-synced')
+    expect(button.attributes('disabled')).toBeUndefined()
+    await button.trigger('click')
+    expect(setNewsletterSynced).not.toHaveBeenCalled()
+
+    confirm.mockReturnValue(true)
+    await button.trigger('click')
+    await flushPromises()
+    expect(setNewsletterSynced).toHaveBeenCalledWith([1, 3], true)
+
+    await wrapper.get('#newsletter-sync-filter').setValue('synced')
+    expect(wrapper.get('#newsletter-mark-synced').attributes('disabled')).toBeDefined()
+  })
+
+  it('reports a failed sync mark', async () => {
+    vi.mocked(setNewsletterSynced).mockRejectedValue(httpError)
+    const wrapper = await mountPage()
+
+    await rows(wrapper)[0]!.get('.synced-toggle').trigger('change')
+    await flushPromises()
+
+    expect(wrapper.get('.toast').text()).toBe('error')
+    expect(fetchNewsletterSubscribers).toHaveBeenCalledTimes(1)
   })
 
   it('filters by status and search', async () => {

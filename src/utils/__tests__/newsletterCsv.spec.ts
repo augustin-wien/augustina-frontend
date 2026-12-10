@@ -14,6 +14,7 @@ const subscriber = (overrides: Partial<NewsletterSubscriber>): NewsletterSubscri
   UnsubscribedAt: null,
   FreeIssueItemID: null,
   FreeIssueAt: null,
+  SyncedAt: null,
   UnsubscribeURL: '',
   ...overrides
 })
