@@ -52,10 +52,7 @@ const overallText = computed(() => (report.value ? t(overallTexts[report.value.S
 <template>
   <div class="system-health">
     <div class="health-header">
-      <div>
-        <h2 class="health-title">{{ $t('healthTitle') }}</h2>
-        <p class="health-intro">{{ $t('healthIntro') }}</p>
-      </div>
+      <h2 class="health-title">{{ $t('healthTitle') }}</h2>
       <Button variant="secondary" :disabled="loading" data-test="rerun" @click="runChecks">
         <FontAwesomeIcon :icon="faRotateRight" :spin="loading" />
         {{ loading ? $t('healthRunning') : $t('healthRerun') }}
@@ -123,14 +120,13 @@ const overallText = computed(() => (report.value ? t(overallTexts[report.value.S
 .health-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
 }
 .health-title {
   font-size: 16px;
   font-weight: 700;
 }
-.health-intro,
 .health-muted {
   font-size: 13px;
   color: var(--color-text-muted);
