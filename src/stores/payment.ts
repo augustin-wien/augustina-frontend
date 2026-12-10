@@ -4,6 +4,7 @@ import type { VivaWalletVerification } from '@/models/verificationVivaWallet'
 import router from '@/router'
 import agent from '@/api/agent'
 import { getSentry } from '@/utils/sentry'
+import { readStorage, writeStorage } from '@/utils/storage'
 
 // Called once verifyPayment gives up retrying (failedCount > 5) - a customer paid and
 // the order never confirmed, without this nothing would ever have surfaced it.
@@ -29,7 +30,7 @@ export interface orderItem {
 
 export const usePaymentStore = defineStore('payment', {
   state: () => {
-    const email = localStorage.getItem('email')
+    const email = readStorage('email')
 
     return {
       //Payment service (0: Stripe, 1: vivawallet)
@@ -101,7 +102,7 @@ export const usePaymentStore = defineStore('payment', {
     },
     setEmail(email: string) {
       this.email = email
-      localStorage.setItem('email', email)
+      writeStorage('email', email)
     },
 
     //vivawallet methodes
