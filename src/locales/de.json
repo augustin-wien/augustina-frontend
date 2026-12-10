@@ -913,5 +913,17 @@
   "newsletterCopied": "In die Zwischenablage kopiert",
   "newsletterCopyFailed": "Kopieren ist fehlgeschlagen",
   "newsletterCopyEmail": "E-Mail-Adresse kopieren",
-  "notifyAbonementsNewsletter": "{count} Newsletter-Abonnent:innen bekommen die Ausgabe gratis."
+  "notifyAbonementsNewsletter": "{count} Newsletter-Abonnent:innen bekommen die Ausgabe gratis.",
+  "settingsSystem": "System",
+  "healthTitle": "Systemprüfung",
+  "healthRerun": "Erneut prüfen",
+  "healthRunning": "Prüfung läuft …",
+  "healthRequestFailed": "Die Prüfung konnte nicht ausgeführt werden. Bitte später erneut versuchen.",
+  "healthCheckedAt": "Geprüft um {time}",
+  "healthAllOk": "Alles in Ordnung",
+  "healthSomeWarnings": "Es gibt Hinweise",
+  "healthSomeErrors": "Es gibt Fehler",
+  "healthOk": "OK",
+  "healthWarning": "Hinweis",
+  "healthError": "Fehler"
 }

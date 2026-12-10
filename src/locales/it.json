@@ -862,5 +862,17 @@
   "newsletterCopied": "Copiato negli appunti",
   "newsletterCopyFailed": "Copia non riuscita",
   "newsletterCopyEmail": "Copia indirizzo email",
-  "notifyAbonementsNewsletter": "{count} iscritti alla newsletter ricevono l'edizione gratis."
+  "notifyAbonementsNewsletter": "{count} iscritti alla newsletter ricevono l'edizione gratis.",
+  "settingsSystem": "Sistema",
+  "healthTitle": "Verifica del sistema",
+  "healthRerun": "Verifica di nuovo",
+  "healthRunning": "Verifica in corso …",
+  "healthRequestFailed": "Non è stato possibile eseguire la verifica. Riprova più tardi.",
+  "healthCheckedAt": "Verificato alle {time}",
+  "healthAllOk": "Tutto a posto",
+  "healthSomeWarnings": "Ci sono avvisi",
+  "healthSomeErrors": "Ci sono errori",
+  "healthOk": "OK",
+  "healthWarning": "Avviso",
+  "healthError": "Errore"
 }

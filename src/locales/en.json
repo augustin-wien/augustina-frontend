@@ -913,5 +913,17 @@
   "newsletterCopied": "Copied to the clipboard",
   "newsletterCopyFailed": "Copying failed",
   "newsletterCopyEmail": "Copy email address",
-  "notifyAbonementsNewsletter": "{count} newsletter subscribers get the issue for free."
+  "notifyAbonementsNewsletter": "{count} newsletter subscribers get the issue for free.",
+  "settingsSystem": "System",
+  "healthTitle": "System check",
+  "healthRerun": "Check again",
+  "healthRunning": "Checking …",
+  "healthRequestFailed": "The check could not be run. Please try again later.",
+  "healthCheckedAt": "Checked at {time}",
+  "healthAllOk": "Everything is fine",
+  "healthSomeWarnings": "There are warnings",
+  "healthSomeErrors": "There are errors",
+  "healthOk": "OK",
+  "healthWarning": "Warning",
+  "healthError": "Error"
 }
