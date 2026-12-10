@@ -43,6 +43,14 @@ vi.mock('@/components/newsletter/NewsletterCaptcha.vue', () => ({
 
 const setQuery = (search: string) => window.history.replaceState(null, '', `/newsletter${search}`)
 
+type Wrapper = Awaited<ReturnType<typeof mountPage>>
+
+const fillForm = async (wrapper: Wrapper, emailAddress = 'leser@example.com') => {
+  await wrapper.get('#newsletter-email').setValue(emailAddress)
+  await wrapper.get('#newsletter-firstname').setValue('Lea')
+  await wrapper.get('#newsletter-lastname').setValue('Lang')
+}
+
 const mountPage = async () => {
   const wrapper = mount(NewsletterSignup)
   await flushPromises()
@@ -76,13 +84,14 @@ describe('NewsletterSignup', () => {
 
     await wrapper.get('#newsletter-email').setValue(' leser@example.com ')
     await wrapper.get('#newsletter-firstname').setValue(' Lea ')
+    await wrapper.get('#newsletter-lastname').setValue(' Lang ')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
     expect(subscribeNewsletter).toHaveBeenCalledWith({
       Email: 'leser@example.com',
       FirstName: 'Lea',
-      LastName: '',
+      LastName: 'Lang',
       Captcha: 'solved-payload'
     })
 
@@ -118,7 +127,7 @@ describe('NewsletterSignup', () => {
     expect(wrapper.get('#newsletter-free-issue').text()).toBe('Erste Ausgabe gratis')
     expect(wrapper.get('.newsletter-consent').text()).toContain('Ich bin einverstanden.')
 
-    await wrapper.get('#newsletter-email').setValue('leser@example.com')
+    await fillForm(wrapper)
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
@@ -143,7 +152,7 @@ describe('NewsletterSignup', () => {
     expect(wrapper.get('#newsletter-free-issue').text()).toBe('newsletterFreeIssueOffer')
     expect(wrapper.get('.newsletter-consent').text()).toContain('newsletterConsent')
 
-    await wrapper.get('#newsletter-email').setValue('leser@example.com')
+    await fillForm(wrapper)
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
@@ -221,11 +230,32 @@ describe('NewsletterSignup', () => {
     expect(wrapper.get('#newsletter-error').text()).toBe('newsletterInvalidEmail')
   })
 
+  it.each([
+    ['', 'Lang'],
+    ['Lea', ''],
+    [' ', ' ']
+  ])('asks for first and last name (%j, %j)', async (first, last) => {
+    const wrapper = await mountPage()
+
+    await wrapper.get('#newsletter-email').setValue('leser@example.com')
+    await wrapper.get('#newsletter-firstname').setValue(first)
+    await wrapper.get('#newsletter-lastname').setValue(last)
+    expect(wrapper.get('#newsletter-submit').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('#newsletter-firstname').attributes('required')).toBeDefined()
+    expect(wrapper.get('#newsletter-lastname').attributes('required')).toBeDefined()
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(subscribeNewsletter).not.toHaveBeenCalled()
+    expect(wrapper.get('#newsletter-error').text()).toBe('newsletterNameMissing')
+  })
+
   it('asks for the captcha first', async () => {
     captchaSolves.value = false
     const wrapper = await mountPage()
 
-    await wrapper.get('#newsletter-email').setValue('leser@example.com')
+    await fillForm(wrapper)
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
@@ -245,7 +275,7 @@ describe('NewsletterSignup', () => {
     subscribeNewsletter.mockRejectedValue(new TypeError('Failed to fetch'))
     const wrapper = await mountPage()
 
-    await wrapper.get('#newsletter-email').setValue('leser@example.com')
+    await fillForm(wrapper)
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
@@ -266,7 +296,7 @@ describe('NewsletterSignup', () => {
     subscribeNewsletter.mockRejectedValue(new NewsletterRequestError(status))
     const wrapper = await mountPage()
 
-    await wrapper.get('#newsletter-email').setValue('leser@example.com')
+    await fillForm(wrapper)
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 

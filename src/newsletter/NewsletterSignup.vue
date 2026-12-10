@@ -35,6 +35,7 @@ const showLogo = query.get('logo') !== '0'
 const enabled = computed(() => settings.value.NewsletterEnabled === true)
 const freeIssue = computed(() => enabled.value && settings.value.NewsletterFreeIssueEnabled)
 const emailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value))
+const namesGiven = computed(() => !!firstName.value.trim() && !!lastName.value.trim())
 const privacyUrl = computed(() => settings.value.PrivacyPolicyUrl)
 const accent = computed(() => settings.value.Color || '#000')
 const accentText = computed(() => settings.value.FontColor || '#fff')
@@ -94,6 +95,11 @@ const submit = async () => {
 
   if (!emailValid.value) {
     error.value = t('newsletterInvalidEmail')
+    return
+  }
+
+  if (!namesGiven.value) {
+    error.value = t('newsletterNameMissing')
     return
   }
 
@@ -223,7 +229,7 @@ onBeforeUnmount(() => {
             autocomplete="given-name"
             maxlength="100"
             class="newsletter-input"
-            :placeholder="t('newsletterOptional')"
+            required
           />
         </div>
         <div>
@@ -237,7 +243,7 @@ onBeforeUnmount(() => {
             autocomplete="family-name"
             maxlength="100"
             class="newsletter-input"
-            :placeholder="t('newsletterOptional')"
+            required
           />
         </div>
       </div>
@@ -257,7 +263,7 @@ onBeforeUnmount(() => {
         id="newsletter-submit"
         type="submit"
         class="newsletter-button"
-        :disabled="loading || !emailValid || !captchaPayload"
+        :disabled="loading || !emailValid || !namesGiven || !captchaPayload"
       >
         {{ loading ? t('newsletterLoading') : t('newsletterSubscribe') }}
       </button>
