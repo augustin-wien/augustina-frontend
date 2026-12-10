@@ -530,6 +530,28 @@ export async function testNextcloud() {
   return apiInstance.post<NextcloudTestResult>(`${SETTINGS_API_URL}nextcloud/test/`)
 }
 
+export type HealthStatus = 'ok' | 'warning' | 'error'
+export type HealthCheck = {
+  ID: string
+  Title: string
+  Status: HealthStatus
+  Message: string
+  Details: string[] | null
+}
+export type HealthSection = {
+  ID: string
+  Title: string
+  Summary: string
+  Status: HealthStatus
+  Checks: HealthCheck[]
+}
+export type SystemHealth = { Status: HealthStatus; Sections: HealthSection[] }
+
+// Checks Keycloak, the WordPress integration and the mail server without changing anything
+export async function getSystemHealth() {
+  return apiInstance.get<SystemHealth>(`${SETTINGS_API_URL}system/health/`)
+}
+
 export type WordPressInviteTestResult = { Success: boolean; Message: string; Link: string }
 
 // asks WordPress for a test login link with the given (possibly unsaved) invite settings
