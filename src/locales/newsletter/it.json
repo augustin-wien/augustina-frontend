@@ -14,8 +14,8 @@
   "newsletterEmail": "E-mail",
   "newsletterFirstName": "Nome",
   "newsletterLastName": "Cognome",
-  "newsletterOptional": "facoltativo",
   "newsletterLoading": "Attendere …",
+  "newsletterNameMissing": "Inserisci nome e cognome.",
   "newsletterInvalidEmail": "Inserisci un indirizzo e-mail valido.",
   "newsletterDidYouMean": "Intendevi"
 }

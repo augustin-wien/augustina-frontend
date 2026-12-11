@@ -14,8 +14,8 @@
   "newsletterEmail": "E-Mail",
   "newsletterFirstName": "Vorname",
   "newsletterLastName": "Nachname",
-  "newsletterOptional": "optional",
   "newsletterLoading": "Bitte warten …",
+  "newsletterNameMissing": "Bitte gib deinen Vor- und Nachnamen ein.",
   "newsletterInvalidEmail": "Bitte gib eine gültige E-Mail Adresse ein.",
   "newsletterDidYouMean": "Meintest du"
 }
