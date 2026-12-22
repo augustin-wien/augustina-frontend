@@ -41,6 +41,20 @@ describe('GeneralSettings', () => {
     expect(wrapper.emitted('saved')).toHaveLength(1)
   })
 
+  it('saves the payment country and language', async () => {
+    const wrapper = await mountSettings('general', {
+      PaymentCountryCode: 'AT',
+      PaymentLanguage: 'de-AT'
+    })
+
+    await wrapper.get('#paymentCountryCode').setValue(' DE ')
+    await wrapper.get('#paymentLanguage').setValue('de-DE')
+    await (wrapper.vm as unknown as { saveSettings: () => Promise<boolean> }).saveSettings()
+
+    expect(savedForm().get('PaymentCountryCode')).toBe('DE')
+    expect(savedForm().get('PaymentLanguage')).toBe('de-DE')
+  })
+
   it('refuses a vendor email postfix that makes no valid address', async () => {
     const wrapper = await mountSettings('general')
 

@@ -517,6 +517,15 @@ export async function patchSettings(updatedSettings: Settings) {
   formData.append('OdooDBFilter', updatedSettings.OdooDBFilter ?? '')
   formData.append('AccountingReportEmail', updatedSettings.AccountingReportEmail ?? '')
 
+  // Only sent when loaded, so a save without them keeps the stored values
+  if (updatedSettings.PaymentCountryCode !== undefined) {
+    formData.append('PaymentCountryCode', updatedSettings.PaymentCountryCode)
+  }
+
+  if (updatedSettings.PaymentLanguage !== undefined) {
+    formData.append('PaymentLanguage', updatedSettings.PaymentLanguage)
+  }
+
   formData.append(
     'OrgaCoversTransactionCosts',
     (updatedSettings.OrgaCoversTransactionCosts ?? true).toString()
