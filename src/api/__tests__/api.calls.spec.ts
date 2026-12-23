@@ -428,6 +428,16 @@ describe('api functions', () => {
     expect(form.get('MainItem')).toBe('1')
     expect(form.get('POSEnabled')).toBe('true')
     expect(form.get('OrgaCoversTransactionCosts')).toBe('true')
+    expect(form.has('PaymentCountryCode')).toBe(false)
+    expect(form.has('PaymentLanguage')).toBe(false)
+  })
+
+  it('sends the payment country and language when they are loaded', async () => {
+    await api.patchSettings({ PaymentCountryCode: 'DE', PaymentLanguage: 'de-DE' } as Settings)
+
+    const form = requests[0].data as FormData
+    expect(form.get('PaymentCountryCode')).toBe('DE')
+    expect(form.get('PaymentLanguage')).toBe('de-DE')
   })
 
   it('passes the locations action of a vendor as parameter only when given', async () => {

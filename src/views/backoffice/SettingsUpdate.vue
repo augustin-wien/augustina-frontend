@@ -82,7 +82,9 @@ const updatedSettings = ref<Settings>({
   OdooWebhookURL: '',
   OdooWebhookToken: '',
   OdooDBFilter: '',
-  AccountingReportEmail: ''
+  AccountingReportEmail: '',
+  PaymentCountryCode: 'AT',
+  PaymentLanguage: 'de-AT'
 })
 
 // The public settings endpoint withholds credentials, so this page loads the full set from the

@@ -84,6 +84,9 @@ export interface Settings {
   OdooWebhookToken: string
   OdooDBFilter: string
   AccountingReportEmail: string
+  // Customer country and checkout language sent with every Viva Wallet payment order
+  PaymentCountryCode?: string
+  PaymentLanguage?: string
   // Which secrets have a stored value; the values themselves are never sent to the backoffice
   SecretsSet?: Record<string, boolean>
   edges?: {

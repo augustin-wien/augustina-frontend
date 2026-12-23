@@ -259,6 +259,28 @@ defineExpose({ saveSettings })
           <FormField :label="$t('Max order amount')">
             <input v-model.number="localSettings.MaxOrderAmount" type="number" class="aug-input" />
           </FormField>
+          <FormField :label="$t('paymentCountryCode')" :hint="$t('paymentCountryCodeHint')">
+            <input
+              id="paymentCountryCode"
+              v-model.trim="localSettings.PaymentCountryCode"
+              type="text"
+              class="aug-input"
+              maxlength="2"
+              pattern="[A-Za-z]{2}"
+              placeholder="AT"
+            />
+          </FormField>
+          <FormField :label="$t('paymentLanguage')" :hint="$t('paymentLanguageHint')">
+            <input
+              id="paymentLanguage"
+              v-model.trim="localSettings.PaymentLanguage"
+              type="text"
+              class="aug-input"
+              maxlength="5"
+              pattern="[A-Za-z]{2}-[A-Za-z]{2}"
+              placeholder="de-AT"
+            />
+          </FormField>
         </div>
         <div class="toggle-grid">
           <label class="aug-toggle">
